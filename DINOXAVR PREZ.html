@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0A192F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Q-Learning T-Rex Bot v10.7</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@400;700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0A192F;--card:#112240;--pk:#F48FB1;--bl:#7DD3FC;--pu:#C084FC;--gr:#86EFAC;--ye:#FFD54F;--rd:#FF5F56;--tx:#E6F1FF;--top:env(safe-area-inset-top,0px);--bot:env(safe-area-inset-bottom,0px);color-scheme:dark}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html,body{height:100%;height:100dvh;overscroll-behavior:none}
+body{background:radial-gradient(circle at 50% 40%,rgba(244,143,177,.2),transparent 45%),linear-gradient(#050d1f,var(--bg) 50%,#2d1b4e);color:var(--tx);font-family:'Nunito',sans-serif;overflow:hidden;touch-action:manipulation}
+#mg{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#bg{position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100%;z-index:1;pointer-events:none;image-rendering:pixelated}
+.bar{position:fixed;top:0;left:0;height:5px;width:0;background:linear-gradient(90deg,var(--pk),var(--bl),var(--pu));transition:width .5s;z-index:100}
+.cnt{position:fixed;top:calc(var(--top) + 12px);right:68px;font:13px 'JetBrains Mono',monospace;color:var(--bl);background:rgba(17,34,64,.85);padding:6px 12px;border-radius:20px;border:2px solid var(--bl);z-index:100}
+.dots{-webkit-overflow-scrolling:touch;position:fixed;left:50%;bottom:calc(12px + var(--bot));transform:translateX(-50%);display:flex;gap:6px;z-index:100;background:rgba(17,34,64,.85);padding:8px 12px;border-radius:30px;border:2px solid var(--pk);max-width:92vw;overflow-x:auto}
+.dot{flex:0 0 auto;width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.3);border:none;cursor:pointer;transition:all .3s}
+.dot.on{background:var(--pk);width:24px;border-radius:5px}
+.slide{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;justify-content:flex-start;-webkit-overflow-scrolling:touch;align-items:flex-start;padding:calc(112px + var(--top)) 28px calc(80px + var(--bot));opacity:0;pointer-events:none;transform:translateY(30px) scale(.96);transition:all .7s cubic-bezier(.2,.8,.2,1);z-index:10;overflow-y:auto;overflow-x:hidden;touch-action:pan-y}
+.slide::before,.slide::after{content:"";flex:0 0 0;margin:auto}
+.slide.top::before,.slide.top::after{display:none}
+.slide.on{opacity:1;pointer-events:auto;transform:none}
+h1,h2{font-family:'Fredoka',sans-serif;color:var(--pk);margin-bottom:16px;line-height:1.1;text-shadow:0 0 30px rgba(244,143,177,.5);width:100%}
+h1{font-size:clamp(34px,8vw,80px)}h2{font-size:clamp(26px,6vw,52px)}
+h3{font-size:clamp(14px,3.4vw,21px);color:var(--bl);margin-bottom:12px;text-transform:uppercase;letter-spacing:2px}
+p,li{font-size:clamp(15px,3.8vw,22px);line-height:1.55;margin-bottom:10px}
+ul{list-style:none;width:100%}li::before{content:"▸";color:var(--pk);margin-right:10px}
+.hl{color:var(--bl);font-weight:700}
+.title{align-items:center;text-align:center}
+.title h1{background:linear-gradient(135deg,var(--gr),var(--bl),var(--pu));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.emo{font-size:clamp(80px,22vw,120px);animation:bn 1.5s ease-in-out infinite;filter:drop-shadow(0 0 30px rgba(134,239,172,.6))}
+@keyframes bn{50%{transform:translateY(-28px) rotate(5deg)}}
+.badges{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:22px;width:100%}
+.badge{padding:8px 16px;border:2px solid var(--pk);border-radius:30px;background:rgba(244,143,177,.15);font:clamp(10px,2.8vw,14px) 'JetBrains Mono',monospace;color:var(--pk)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;width:100%;margin:10px 0}
+.bx{background:var(--card);border:2px solid var(--pk);border-radius:16px;padding:16px;text-align:center}
+.bx.b{border-color:var(--bl)}.bx.g{border-color:var(--gr)}.bx.y{border-color:var(--ye)}.bx.r{border-color:var(--rd)}.bx.p{border-color:var(--pu)}
+.bx .e{font-size:clamp(30px,8vw,48px);margin-bottom:6px}
+.bx .n{font:700 clamp(18px,4.4vw,28px) 'JetBrains Mono',monospace;color:var(--pk)}
+.bx.b .n{color:var(--bl)}.bx.g .n{color:var(--gr)}.bx.y .n{color:var(--ye)}.bx.r .n{color:var(--rd)}.bx.p .n{color:var(--pu)}
+.bx small{display:block;font-size:clamp(11px,2.4vw,14px);opacity:.85;margin-top:4px}
+.code{background:rgba(17,34,64,.95);border-left:4px solid var(--pk);padding:30px 14px 14px;border-radius:0 12px 12px 0;font:clamp(11px,2.7vw,15px)/1.5 'JetBrains Mono',monospace;color:#A5D6A7;margin:12px 0;overflow-x:auto;white-space:pre;width:100%;cursor:pointer;position:relative}
+.code::before{content:'📋 Tap to copy';position:absolute;top:8px;right:12px;font-size:10px;color:var(--bl);opacity:.7}
+.code.ok::before{content:'✓ Copied!';color:var(--gr)}
+.fm{background:rgba(10,25,47,.8);border:2px solid var(--pu);border-radius:16px;padding:16px;margin:12px 0;text-align:center;width:100%;font:700 clamp(15px,3.6vw,28px) 'JetBrains Mono',monospace;overflow-x:auto;white-space:nowrap}
+.fm i{font-style:normal;color:var(--pk)}.fm b{color:var(--ye)}.fm u{text-decoration:none;color:var(--bl)}
+.sc{background:var(--card);border:3px solid var(--pu);border-radius:20px;padding:20px;margin:12px 0;width:100%}
+.sc .nm{font:700 clamp(20px,4vw,30px) 'Fredoka',sans-serif;color:var(--pu)}
+.sc .yr{font:clamp(24px,5vw,38px) 'JetBrains Mono',monospace;color:var(--bl);font-weight:700;margin:8px 0}
+.sc p{font-size:clamp(13px,2.6vw,17px);opacity:.9}
+.eps{background:var(--card);border:2px solid var(--ye);border-radius:14px;padding:16px;margin:12px 0;width:100%}
+.trk{height:20px;background:rgba(255,213,79,.12);border-radius:10px;overflow:hidden}
+.fill{height:100%;width:100%;background:linear-gradient(90deg,var(--rd),var(--ye),var(--gr))}
+.tl{display:flex;flex-direction:column;gap:8px;width:100%}
+.ti{display:flex;align-items:center;gap:12px;background:var(--card);border-left:4px solid var(--bl);border-radius:10px;padding:10px 14px;font-size:clamp(13px,2.8vw,17px)}
+.ti:nth-child(even){border-color:var(--pk)}.ti b{font:700 clamp(18px,4vw,26px) 'JetBrains Mono',monospace;color:var(--bl);min-width:28px}
+.qt{display:grid;grid-template-columns:auto 1fr 1fr;gap:4px;background:var(--card);border:2px solid var(--bl);border-radius:14px;padding:14px;width:100%;margin:10px 0}
+.qt div{background:rgba(125,211,252,.1);padding:10px;text-align:center;font:clamp(11px,2.4vw,15px) 'JetBrains Mono',monospace;border-radius:8px}
+.qt .h{background:rgba(244,143,177,.2);color:var(--pk);font-weight:700}.qt .l{background:rgba(192,132,252,.2);color:var(--pu);font-weight:700}
+.qt .ps{color:var(--gr)}.qt .ng{color:var(--rd)}.qt .z{color:#78909C}
+.kick{font:12px 'JetBrains Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--gr);margin-bottom:8px}
+.slide.top{justify-content:flex-start}
+.explain{display:grid;grid-template-columns:1fr;gap:12px;width:100%}.explain .code{margin:0}
+.notes{display:flex;flex-direction:column;gap:8px}
+.note{background:var(--card);border:1px solid rgba(125,211,252,.25);border-radius:12px;padding:10px 12px;font-size:clamp(12px,2.8vw,15px);line-height:1.45}
+.note b{color:var(--pu)}.note code{font-family:'JetBrains Mono',monospace;color:var(--gr);font-size:.92em}
+.ln{display:inline-block;font:700 11px 'JetBrains Mono',monospace;color:var(--pk);background:rgba(244,143,177,.12);border:1px solid rgba(244,143,177,.3);padding:1px 7px;border-radius:6px;margin-right:6px}
+.num2{font:.6em 'JetBrains Mono',monospace;color:var(--pu);margin-right:10px}
+@media(min-width:768px){.explain{grid-template-columns:1.1fr 1fr}}
+#gp,#sn{position:fixed;top:calc(var(--top) + 10px);width:44px;height:44px;border-radius:50%;background:rgba(17,34,64,.9);color:var(--tx);font-size:20px;border:2px solid var(--pk);z-index:100;cursor:pointer}
+#gp{left:14px}#sn{right:14px;border-color:var(--bl)}
+#gm{position:fixed;left:14px;top:calc(var(--top) + 84px);width:min(250px,calc(100vw - 28px));background:rgba(17,34,64,.97);border:2px solid var(--pk);border-radius:18px;padding:8px;z-index:210;display:none;flex-direction:column;gap:6px;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+#gm.open{display:flex}
+#gm button{font:700 14px 'Nunito',sans-serif;color:var(--tx);background:rgba(125,211,252,.1);border:1px solid rgba(125,211,252,.3);border-radius:12px;padding:11px 12px;text-align:left;cursor:pointer}
+#gm button.act{background:rgba(134,239,172,.2);border-color:var(--gr);color:var(--gr)}
+.cap{position:fixed;left:12px;top:calc(var(--top) + 60px);font:11px 'JetBrains Mono',monospace;color:var(--pk);z-index:100}
+.heart{position:fixed;left:50%;top:calc(var(--top) + 8px);transform:translateX(-50%);font:13px 'JetBrains Mono',monospace;color:var(--pk);background:rgba(17,34,64,.96);padding:5px 14px;border-radius:20px;border:2px solid var(--pk);z-index:200}
+.emo{cursor:pointer;user-select:none;touch-action:manipulation;position:relative}
+.dinowrap{position:relative;display:flex;flex-direction:column;align-items:center}
+.pet-hint{position:absolute;left:50%;bottom:calc(100% + 34px);transform:translateX(-50%);width:max-content;max-width:min(300px,calc(100vw - 40px));text-align:center;font:700 13px/1.35 'JetBrains Mono',monospace;color:#0A192F;background:#E6F1FF;border-radius:18px;padding:10px 14px;z-index:200;box-shadow:0 5px 22px rgba(0,0,0,.35);pointer-events:none}
+.pet-hint::after{content:"";position:absolute;left:50%;top:100%;margin-left:-9px;border:9px solid transparent;border-top-color:#E6F1FF}
+.pet-hint.pop{animation:bub .35s ease-out}
+@keyframes bub{0%{transform:translateX(-50%) scale(.7);opacity:.3}60%{transform:translateX(-50%) scale(1.08)}100%{transform:translateX(-50%) scale(1);opacity:1}}
+.emo.rainbow{will-change:filter}
+@keyframes petRainbow{to{filter:hue-rotate(360deg) drop-shadow(0 0 30px rgba(134,239,172,.7))}}
+.float-heart{position:fixed;z-index:150;pointer-events:none;font-size:24px;animation:heartUp 1.2s ease-out forwards}
+@keyframes heartUp{0%{opacity:0;transform:translate(-50%,0) scale(.5)}20%{opacity:1}100%{opacity:0;transform:translate(-50%,-100px) scale(1.4)}}
+@media(min-width:768px){.slide{padding:calc(112px + var(--top)) 90px calc(90px + var(--bot))}}
+.btn{font:700 clamp(12px,3vw,15px) 'Nunito',sans-serif;color:var(--tx);background:rgba(125,211,252,.12);border:2px solid var(--bl);border-radius:22px;padding:9px 16px;cursor:pointer;margin:4px 6px 4px 0}
+.btn:active{background:rgba(125,211,252,.3)}.btn.g{border-color:var(--gr)}.btn.p{border-color:var(--pk)}
+.stat{font:clamp(11px,2.6vw,14px) 'JetBrains Mono',monospace;color:var(--bl);margin:6px 0;width:100%}
+.chart{width:100%;height:190px;background:var(--card);border:2px solid var(--bl);border-radius:14px;display:block;margin:8px 0}
+.cb{display:flex;align-items:center;gap:10px;margin:7px 0;width:100%;font:clamp(11px,2.6vw,14px) 'JetBrains Mono',monospace}
+.cb span.l{flex:0 0 108px}.cb .tr{flex:1;height:22px;background:rgba(125,211,252,.1);border-radius:11px;overflow:hidden}.cb .fl{height:100%;width:0;transition:width .8s;border-radius:11px}
+.qt .best{outline:2px solid var(--gr)}
+</style>
+<noscript><style>html,body{height:auto;overflow:auto}body{overflow:auto}.slide{position:relative;opacity:1;pointer-events:auto;transform:none;min-height:100vh;overflow:visible}.bar,.cnt,.dots,#gp,#sn,.cap,.heart,.pet-hint,#bg{display:none}.slide.top::before,.slide.top::after{display:none}</style></noscript>
+</head><body>
+<noscript><div style="position:fixed;top:0;left:0;right:0;z-index:9999;background:#7a1f1f;color:#fff;padding:10px 14px;font:14px sans-serif">JavaScript не запущен: показан упрощённый режим без анимаций и звука. Откройте файл в Safari или Chrome.</div></noscript>
+<script>addEventListener('error',function(e){var d=document.createElement('div');d.style.cssText='position:fixed;left:8px;right:8px;bottom:70px;z-index:9999;background:#300;color:#fff;font:12px monospace;padding:8px;border-radius:8px;white-space:pre-wrap';d.textContent='Ошибка: '+e.message+' (строка '+e.lineno+')';document.body.appendChild(d)});</script>
+<canvas id="mg"></canvas><canvas id="bg"></canvas>
+<div class="bar" id="bar"></div><div class="cnt" id="cnt"></div><div class="dots" id="dots"></div>
+<button id="gp" title="Скорость динозавра">🎮</button><div class="cap" id="gc">SPEED 6</div>
+<div class="heart" id="ht">❤ 0</div>
+<button id="sn" title="Звук">🔇</button>
+
+<section class="slide title on"><div class="dinowrap"><div class="pet-hint" id="petHint">Нажми на меня 15 раз — я начну менять цвета 💚</div><div class="emo" aria-label="Нажми на динозавра">🦖</div></div><h1>DQN T-Rex Bot</h1>
+<p class="hl" style="font-size:clamp(18px,4vw,26px)">v21 — Smart DQN Turbo</p><p style="opacity:.8">Бежит на корточках и учится прыгать сам</p>
+<div class="badges"><span class="badge">🐍 Python</span><span class="badge">🎭 Playwright</span><span class="badge">🧠 DQN</span><span class="badge">🔥 PyTorch</span><span class="badge">💾 CSV Stats</span></div></section>
+
+<section class="slide"><h2>💡 Идея проекта</h2><h3>Обучение с подкреплением</h3>
+<p>Вместо жёстких правил «если кактус близко — прыгай» мы даём боту <span class="hl">самому научиться</span> правильной стратегии через опыт.</p>
+<div class="grid"><div class="bx"><div class="e">🧠</div><div class="hl">Нейросеть DQN</div><small>Dueling DQN: 27 входов → 3 действия</small></div><div class="bx"><div class="e">🎯</div><div class="hl">300 эпизодов</div><small>От полного новичка до мастера</small></div></div>
+<ul><li><span class="hl">Reward</span> за каждое выживание</li><li><span class="hl">Penalty</span> −10 за смерть</li><li>Нейросеть учится на памяти опыта, а «учитель» постепенно отпускает руль</li></ul></section>
+
+<section class="slide"><h2>🏗️ Архитектура системы</h2><h3>Четыре компонента</h3>
+<div class="grid"><div class="bx"><div class="e">🐍</div><div class="n">Python</div><small>Цикл обучения, DQN, rewards</small></div><div class="bx b"><div class="e">🎭</div><div class="n">Playwright</div><small>Управление браузером Chromium</small></div><div class="bx g"><div class="e">💉</div><div class="n">JavaScript</div><small>Инъекция в DOM игры</small></div><div class="bx p"><div class="e">📊</div><div class="n">PyTorch + CSV</div><small>Нейросеть и статистика</small></div></div></section>
+
+<section class="slide"><h2>📍 Состояние (State)</h2><h3>Вектор из 27 чисел</h3><p>Бот видит <span class="hl">3 ближайших препятствия</span> и своё положение:</p><div class="grid"><div class="bx g"><div class="e">🌵</div><div class="n">24 числа</div><small>3 препятствия × 8: дистанция, кактус, птица, высота, ширина, низкая и высокая птица, время до удара</small></div><div class="bx y"><div class="e">🦖</div><div class="n">3 числа</div><small>прыжок, корточки, скорость</small></div><div class="bx r"><div class="e">🧠</div><div class="n">27 входов</div><small>всё вместе подаётся в нейросеть</small></div></div></section>
+
+<section class="slide"><h2>🎮 Действия (Actions)</h2><h3>Три варианта</h3><div class="grid"><div class="bx r"><div class="e">⏳</div><div class="n">0 — ничего</div><small>Только в воздухе</small></div><div class="bx g"><div class="e">🦘</div><div class="n">1 — JUMP</div><small>Прыжок через кактус или низкую птицу</small></div><div class="bx b"><div class="e">🧎</div><div class="n">2 — DUCK</div><small>Корточки: поза по умолчанию</small></div></div><ul><li><span class="hl">ε = 1.0</span> в начале — ходы у препятствий случайные</li><li><span class="hl">ε = 0.02</span> в конце — почти всегда ход сети</li></ul></section>
+
+<section class="slide"><h2>🎓 Математика: Беллман</h2><h3>Ричард Беллман, 1957</h3>
+<div class="sc"><div class="nm">Richard Ernest Bellman</div><p style="color:var(--ye)">1920 — 1984 • Американский математик</p>
+<p>Создатель <span class="hl">динамического программирования</span> — разбиение сложной задачи на простые подзадачи.</p><div class="yr">1957 год</div>
+<p>Книга «Dynamic Programming» и <span class="hl">принцип оптимальности Беллмана</span>.</p></div>
+<div class="fm"><i>V</i>(<i>s</i>) <b>=</b> <u>max</u><sub>a</sub> [ <i>R</i>(<i>s</i>,<i>a</i>) <b>+</b> γ · <i>V</i>(<i>s’</i>) ]</div>
+<p style="font-size:clamp(12px,2.6vw,16px);opacity:.85"><b>Идея:</b> ценность состояния = награда сейчас + дисконтированная ценность следующего состояния</p></section>
+
+<section class="slide"><h2>🏆 Watkins &amp; Q-Learning</h2><h3>Кристофер Уоткинс, 1989</h3>
+<div class="sc"><div class="nm">Christopher J. Watkins</div><p style="color:var(--ye)">PhD thesis • Cambridge University</p>
+<p>В диссертации «Learning from Delayed Rewards» предложил <span class="hl">Q-Learning</span> — развитие идей Беллмана.</p><div class="yr">1989 год</div>
+<p>Алгоритм учит не ценность состояния V(s), а ценность <span class="hl">пары состояние-действие Q(s,a)</span> — что делать в каждой ситуации.</p></div></section>
+
+<section class="slide"><h2>📐 Формула Q-Learning</h2><h3>Сердце нашего бота</h3>
+<div class="fm" style="border-color:var(--gr)"><i>Q</i>(<i>s</i>,<i>a</i>) <b>←</b> <i>Q</i>(<i>s</i>,<i>a</i>) <b>+</b> <u>α</u> [ <i>r</i> <b>+</b> <u>γ</u> · max <i>Q</i>(<i>s’</i>,<i>a’</i>) <b>−</b> <i>Q</i>(<i>s</i>,<i>a</i>) ]</div>
+<ul><li><span class="hl">Q(s,a)</span> — ценность действия a в состоянии s</li><li><span class="hl">α = 0.1</span> — learning rate</li><li><span class="hl">γ = 0.9</span> — вес будущего</li><li><span class="hl">r</span> — награда за ход, <span class="hl">s’</span> — следующее состояние</li></ul>
+<div class="code">def update_q_table(state, action, reward, next_state):
+    current_q = q_table[state][action]
+    max_next_q = max(q_table[next_state])
+    new_q = current_q + 0.1 * (reward + 0.9 * max_next_q - current_q)
+    q_table[state][action] = new_q</div></section>
+
+<section class="slide"><h2>🧠 Нейросеть вместо таблицы</h2><h3>Dueling DQN</h3><div class="grid"><div class="bx"><div class="n">27</div><small>входов: состояние</small></div><div class="bx b"><div class="n">128 → 128</div><small>два слоя ReLU</small></div><div class="bx g"><div class="n">V</div><small>ценность ситуации</small></div><div class="bx p"><div class="n">A × 3</div><small>преимущество каждого хода</small></div></div><ul><li>Q = V + (A − среднее A)</li><li>Опыт хранится в <span class="hl">dqn_model.pth</span></li></ul></section>
+
+<section class="slide"><h2>🎁 Система наград</h2><h3>Морковка и кнут</h3><div class="grid"><div class="bx g"><div class="e">🏁</div><div class="n">+3</div><small>Пройдено препятствие (+1.5 если на корточках)</small></div><div class="bx y"><div class="e">🦘</div><div class="n">+1.5</div><small>Настоящий прыжок у препятствия</small></div><div class="bx p"><div class="e">⚠️</div><div class="n">−2</div><small>Не та поза перед препятствием</small></div><div class="bx r"><div class="e">💀</div><div class="n">−10</div><small>За смерть (краш)</small></div></div></section>
+
+<section class="slide"><h2>🎲 Epsilon-Greedy</h2><h3>Исследование и эксплуатация</h3>
+<div class="eps"><p class="hl" style="text-align:center;color:var(--ye)">📉 Угасание эпсилона</p><div style="display:flex;gap:12px;align-items:center"><div class="trk" style="flex:1"><div class="fill" id="ef"></div></div><b id="el" style="font-family:'JetBrains Mono',monospace;color:var(--ye)">1.00</b></div>
+<p style="font-size:clamp(11px,2.4vw,14px);text-align:center;margin:8px 0 0">Начало: 100% случайных ходов → Конец: 2%</p></div>
+<div class="grid"><div class="bx y"><div class="e">🎲</div><div class="hl">Исследование</div><small>Случайный выбор — новые стратегии</small></div><div class="bx g"><div class="e">🎯</div><div class="hl">Эксплуатация</div><small>Лучший ход по мнению нейросети</small></div></div></section>
+
+<section class="slide"><h2>🎬 Демо: прыжок</h2><h3>Упрощённая демонстрация: расстояние → действие</h3>
+<canvas id="demo" height="180" style="width:100%;height:180px;background:var(--card);border:2px solid var(--bl);border-radius:16px;image-rendering:pixelated"></canvas>
+<div class="grid" style="margin-bottom:0"><div class="bx b"><small>Состояние</small><div class="n" id="dS">FAR</div></div><div class="bx g"><small>Действие</small><div class="n" id="dA">WAIT</div></div><div class="bx p"><small>dist, px</small><div class="n" id="dD">0</div></div></div>
+<div class="badges" style="justify-content:flex-start"><button class="badge" id="slowBtn" style="cursor:pointer">🐢 Slow-mo: выкл</button></div>
+<ul><li><span class="hl">FAR</span> и <span class="hl">MID</span> — ждём, <span class="hl">CLOSE</span> — прыгаем</li></ul></section>
+
+<section class="slide"><h2>🔄 Цикл обучения</h2><h3>Один эпизод за другим</h3><div class="tl"><div class="ti"><b>1</b><span><span class="hl">Читаем состояние</span> через JS_GET_STATE</span></div><div class="ti"><b>2</b><span>В воздухе — ничего, вдали от препятствий — <span class="hl">корточки</span></span></div><div class="ti"><b>3</b><span>В зоне 170 px решает <span class="hl">учитель, ε или сеть</span></span></div><div class="ti"><b>4</b><span><span class="hl">Награда</span> и запись в приоритетную память</span></div><div class="ti"><b>5</b><span>После смерти — <span class="hl">обучение</span>, от 40 до 300 шагов</span></div><div class="ti"><b>6</b><span>ε и учитель <span class="hl">уменьшаются</span></span></div><div class="ti"><b>7</b><span><span class="hl">Сохраняем</span> веса каждые 10 эпизодов</span></div></div></section>
+
+<section class="slide top"><div class="kick">Версия</div><h2><span class="num2">14</span>Что нового в v21</h2><h3>Без читерства: игра не трогается</h3><div class="grid"><div class="bx g"><div class="e">🧑‍🏫</div><div class="n">Учитель</div><small>Правила помогают, и их доля падает с эпизодами</small></div><div class="bx b"><div class="e">🔢</div><div class="n">n-step</div><small>Исправлен γ^n, буфер сбрасывается между эпизодами</small></div><div class="bx p"><div class="e">⏸️</div><div class="n">Между эпизодами</div><small>Обучение на паузе, игра не лагает</small></div><div class="bx y"><div class="e">⏱️</div><div class="n">Время до удара</div><small>Компактное состояние: 3 препятствия + ttc</small></div><div class="bx r"><div class="e">🦘</div><div class="n">Честный прыжок</div><small>Награда только за настоящий прыжок, спам не работает</small></div><div class="bx"><div class="e">📉</div><div class="n">ε у препятствий</div><small>Исследуем только в зоне 170 px</small></div></div></section>
+
+<section class="slide top"><div class="kick">Разбор кода · импорты</div><h2><span class="num2">15</span>Импорты и библиотеки</h2><h3>Что подключаем</h3><div class="code">import os
+import time
+import csv
+import json
+import random
+import numpy as np
+import torch
+import torch.nn as nn
+import torch.optim as optim
+from collections import deque
+from playwright.sync_api import sync_playwright</div><div class="notes"><div class="note"><span class="ln">torch</span><b>Нейросеть.</b> torch, nn и optim — сеть и её обучение.</div><div class="note"><span class="ln">deque</span><b>Очередь.</b> Нужна для n-step: хранит последние 3 шага.</div><div class="note"><span class="ln">json</span><b>Прогресс.</b> Эпизоды, рекорд, ε и «учитель» хранятся в progress.json.</div></div></section>
+
+<section class="slide top"><div class="kick">Разбор кода · конфигурация</div><h2><span class="num2">16</span>Папка и файлы модели</h2><h3>Где лежит опыт</h3><div class="code">SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+MODEL_FILE = os.path.join(SCRIPT_DIR, "dqn_model.pth")
+STATS_FILE = os.path.join(SCRIPT_DIR, "trex_stats.csv")
+PROGRESS_FILE = os.path.join(SCRIPT_DIR, "progress.json")
+
+URL = "https://wayou.github.io/t-rex-runner/"
+DELAY = 0.005</div><div class="notes"><div class="note"><span class="ln">.pth</span><b>Веса сети.</b> dqn_model.pth — всё, чему научился бот.</div><div class="note"><span class="ln">json</span><b>Прогресс.</b> progress.json — эпизоды, рекорд, ε, учитель.</div><div class="note"><span class="ln">csv</span><b>Статистика.</b> trex_stats.csv — строка на каждый эпизод.</div></div></section>
+
+<section class="slide top"><div class="kick">Разбор кода · гиперпараметры</div><h2><span class="num2">17</span>Настройки DQN</h2><h3>Параметры обучения</h3><div class="code"># 🔥 DQN Гиперпараметры
+EPISODES_LIMIT = 300
+BATCH_SIZE = 128
+GAMMA = 0.995
+EPSILON_START = 1.0
+EPSILON_MIN = 0.02
+EPSILON_DECAY = 0.985
+LEARNING_RATE = 0.001
+MEMORY_SIZE = 30000
+TAU = 0.01
+N_STEP = 3
+WARMUP_EPISODES = 20
+PRIORITY_ALPHA = 0.6
+PRIORITY_BETA = 0.4</div><div class="notes"><div class="note"><span class="ln">300</span><b>Эпизодов.</b> Плановое число забегов до смерти.</div><div class="note"><span class="ln">ε</span><b>Случайность.</b> От 1.0 до 0.02, умножается на 0.985 за эпизод.</div><div class="note"><span class="ln">N=3</span><b>n-step.</b> Награда считается сразу за три шага вперёд.</div><div class="note"><span class="ln">TAU</span><b>Мягкое обновление.</b> Целевая сеть сдвигается к основной на 1% за шаг.</div><div class="note"><span class="ln">α, β</span><b>Приоритеты.</b> Какие воспоминания чаще пересматривать.</div></div></section>
+
+<section class="slide top"><div class="kick">Разбор кода · учитель и зона</div><h2><span class="num2">18</span>Обучение между эпизодами и «учитель»</h2><h3>Когда учимся и кто решает</h3><div class="code"># 🔥 Обучение между эпизодами
+TRAIN_MIN = 40
+TRAIN_MAX = 300
+
+# 🔥 "Учитель": доля решений, которые принимают правила
+GUIDE_START = 1.0
+GUIDE_MIN = 0.05
+GUIDE_DECAY = 0.985
+
+# 🔥 Зона принятия решений (расстояние до ближайшего препятствия)
+ZONE_DIST = 170</div><div class="notes"><div class="note"><span class="ln">TRAIN</span><b>Между эпизодами.</b> После смерти делается от 40 до 300 шагов обучения, игра на паузе, лагов нет.</div><div class="note"><span class="ln">GUIDE</span><b>Учитель.</b> Доля решений у препятствий, которые принимают правила: от 100% до 5%.</div><div class="note"><span class="ln">170</span><b>Зона.</b> Решения нужны только ближе 170 px к препятствию.</div></div></section>
+
+<section class="slide top"><div class="kick">Разбор кода · размеры</div><h2><span class="num2">19</span>Размеры состояния и действий</h2><h3>Что сеть получает и выдаёт</h3><div class="code"># 🔥 Размеры
+N_OBS = 3
+OBS_FEATS = 8
+STATE_SIZE = N_OBS * OBS_FEATS + 3
+ACTION_SIZE = 3  # 0 = ничего (в воздухе), 1 = прыжок, 2 = корточки</div><div class="notes"><div class="note"><span class="ln">27</span><b>Вход.</b> 3 препятствия × 8 признаков + 3 числа о динозавре.</div><div class="note"><span class="ln">3</span><b>Действия.</b> 0 — ничего (в воздухе), 1 — прыжок, 2 — корточки.</div></div></section>
+
+<section class="slide top"><div class="kick">Разбор кода · зрение бота</div><h2><span class="num2">20</span>JS_GET_STATE: доступ к игре</h2><h3>Что видит бот</h3><div class="code">JS_GET_STATE = """
+() =&gt; {
+    const r = window.Runner &amp;&amp; window.Runner.instance_;
+    if (!r) return null;
+    if (r.crashed) {
+        const rawScore = r.distanceRan || 0;
+        const coefficient = (r.distanceMeter &amp;&amp; r.distanceMeter.config)
+            ? r.distanceMeter.config.COEFFICIENT : 0.025;
+        return { crashed: true, score: Math.round(rawScore * coefficient) };
+    }
+    const t = r.tRex;
+    const jumping = t.jumping;
+    const ducking = t.ducking;
+    const speed = r.currentSpeed;
+
+    const obs = r.horizon ? r.horizon.obstacles : [];
+    const sortedObs = obs.map(o =&gt; {
+        return {
+            dist: o.xPos - t.xPos,
+            type: (o.typeConfig &amp;&amp; o.typeConfig.type) ? o.typeConfig.type : 'CACTUS',
+            width: o.width || 30,
+            y: o.yPos || 0
+        };
+    }).filter(o =&gt; o.dist &gt; -30).sort((a, b) =&gt; a.dist - b.dist).slice(0, 10);
+
+    return {
+        crashed: false,
+        jumping: jumping,
+        ducking: ducking,
+        speed: speed,
+        obstacles: sortedObs
+    };
+}
+"""</div><div class="notes"><div class="note"><span class="ln">Runner</span><b>Прямой доступ.</b> Данные берутся из объекта игры, игра не меняется.</div><div class="note"><span class="ln">10→3</span><b>Препятствия.</b> JS отдаёт до 10, в состояние идут 3 ближайших.</div><div class="note"><span class="ln">crashed</span><b>Смерть.</b> После столкновения возвращается только счёт.</div></div></section>
+
+<section class="slide top"><div class="kick">Разбор кода · управление</div><h2><span class="num2">21</span>JS_JUMP и JS_DUCK</h2><h3>Прыжок и корточки</h3><div class="code">JS_JUMP = """
+() =&gt; {
+    const r = window.Runner &amp;&amp; window.Runner.instance_;
+    if (!r || r.crashed) return;
+    const t = r.tRex;
+    if (t.jumping) return;
+    if (t.ducking) t.setDuck(false);
+    t.startJump(r.currentSpeed);
+}
+"""
+
+JS_DUCK = """
+() =&gt; {
+    const r = window.Runner &amp;&amp; window.Runner.instance_;
+    if (!r || r.crashed) return;
+    const t = r.tRex;
+    if (t.jumping) return;
+    if (!t.ducking) t.setDuck(true);
+}
+"""</div><div class="notes"><div class="note"><span class="ln">JUMP</span><b>Прыжок.</b> Сначала встаёт, потом прыгает; в воздухе не повторяется.</div><div class="note"><span class="ln">DUCK</span><b>Корточки.</b> Садится только на земле, в воздухе ничего не меняет.</div></div></section>
+
+<section class="slide top"><div class="kick">Разбор кода · служебные команды</div><h2><span class="num2">22</span>Остальные JS-команды</h2><h3>Перезапуск, старт, готовность</h3><div class="code">JS_RESTART = "() =&gt; { const r = window.Runner?.instance_; if (r &amp;&amp; r.crashed) r.restart(); }"
+JS_START = "() =&gt; { const r = window.Runner?.instance_; if (r &amp;&amp; !r.activated) r.handleEvent({ type: 'keydown', keyCode: 32, code: 'Space', preventDefault: ()=&gt;{}, target: document.body }); }"
+JS_READY = "() =&gt; typeof window.Runner !== 'undefined' &amp;&amp; window.Runner.instance_ !== undefined;"</div><div class="notes"><div class="note"><span class="ln">RESTART</span><b>Новая игра.</b> После смерти.</div><div class="note"><span class="ln">START</span><b>Пробел.</b> Имитирует нажатие.</div><div class="note"><span class="ln">READY</span><b>Готовность.</b> Игра загружена и доступна.</div></div></section>
+
+<section class="slide top"><div class="kick">Разбор кода · нейросеть</div><h2><span class="num2">23</span>Dueling DQN</h2><h3>Мозг с двумя потоками</h3><div class="code">class DQN(nn.Module):
+    def __init__(self, state_size, action_size):
+        super(DQN, self).__init__()
+        self.fc1 = nn.Linear(state_size, 128)
+        self.fc2 = nn.Linear(128, 128)
+        self.value = nn.Linear(128, 1)
+        self.adv = nn.Linear(128, action_size)
+
+    def forward(self, x):
+        x = torch.relu(self.fc1(x))
+        x = torch.relu(self.fc2(x))
+        v = self.value(x)
+        a = self.adv(x)
+        return v + (a - a.mean(dim=1, keepdim=True))</div><div class="notes"><div class="note"><span class="ln">27→128</span><b>Общая часть.</b> Два слоя ReLU по 128 нейронов.</div><div class="note"><span class="ln">V</span><b>Ценность.</b> Насколько хороша сама ситуация (1 число).</div><div class="note"><span class="ln">A</span><b>Преимущество.</b> Насколько хорош каждый ход; из него вычитается среднее.</div></div></section>
+
+<section class="slide top"><div class="kick">Разбор кода · память · часть 1</div><h2><span class="num2">24</span>Приоритетная n-step память (1/2)</h2><h3>Хранение и сбор шагов</h3><div class="code">class PrioritizedNStepBuffer:
+    def __init__(self, capacity, n_step=3, gamma=0.99, alpha=0.6):
+        self.capacity = capacity
+        self.n_step = n_step
+        self.gamma = gamma
+        self.alpha = alpha
+        self.buffer = []
+        self.priorities = np.zeros(capacity, dtype=np.float32)
+        self.pos = 0
+        self.size = 0
+        self.n_buf = deque()
+
+    def _add(self, item):
+        max_p = self.priorities[:self.size].max() if self.size &gt; 0 else 1.0
+        if self.size &lt; self.capacity:
+            self.buffer.append(item)
+            self.size += 1
+        else:
+            self.buffer[self.pos] = item
+        self.priorities[self.pos] = max_p
+        self.pos = (self.pos + 1) % self.capacity
+
+    def _store_front(self):
+        """Собирает n-step переход из начала очереди и кладёт в память."""
+        R = 0.0
+        k = 0
+        next_state, done = None, False
+        for i, (_, _, r, ns, d) in enumerate(self.n_buf):
+            if i &gt;= self.n_step:
+                break
+            R += (self.gamma ** i) * r
+            k = i + 1
+            next_state, done = ns, d
+            if d:
+                break
+        s, a = self.n_buf[0][:2]
+        # k хранится, чтобы потом брать правильную gamma^k
+        self._add((s, a, R, next_state, float(done), k))
+        self.n_buf.popleft()</div><div class="notes"><div class="note"><span class="ln">prio</span><b>Приоритеты.</b> Каждое воспоминание получает вес; новое — максимальный.</div><div class="note"><span class="ln">R</span><b>n-step награда.</b> R = r₀ + γr₁ + γ²r₂, плюс запоминается k — число шагов.</div><div class="note"><span class="ln">кольцо</span><b>Вытеснение.</b> При переполнении старое заменяется новым.</div></div></section>
+
+<section class="slide top"><div class="kick">Разбор кода · память · часть 2</div><h2><span class="num2">25</span>Приоритетная n-step память (2/2)</h2><h3>push, flush, sample</h3><div class="code">    def push(self, state, action, reward, next_state, done):
+        self.n_buf.append((state, action, reward, next_state, done))
+        if done:
+            self.flush()
+        elif len(self.n_buf) &gt;= self.n_step:
+            self._store_front()
+
+    def flush(self):
+        """Сбросить хвост очереди (конец эпизода или пропуск пустых шагов)."""
+        while self.n_buf:
+            self._store_front()
+
+    def sample(self, batch_size, beta=0.4):
+        p = self.priorities[:self.size] ** self.alpha
+        probs = p / p.sum()
+        idx = np.random.choice(self.size, batch_size, p=probs)
+        batch = [self.buffer[i] for i in idx]
+        w = (self.size * probs[idx]) ** (-beta)
+        w = w / w.max()
+        return batch, idx, w.astype(np.float32)
+
+    def update_priorities(self, idx, td_errors):
+        self.priorities[idx] = np.abs(td_errors) + 1e-5
+
+    def __len__(self):
+        return self.size</div><div class="notes"><div class="note"><span class="ln">push</span><b>Очередь.</b> Копим 3 шага и кладём один n-step переход.</div><div class="note"><span class="ln">flush</span><b>Хвост.</b> В конце эпизода сбрасывается остаток очереди.</div><div class="note"><span class="ln">sample</span><b>Выборка.</b> Чаще берутся «удивившие» переходы, веса w выравнивают перекос.</div><div class="note"><span class="ln">TD</span><b>Приоритет.</b> Чем больше ошибка предсказания, тем выше шанс повторить.</div></div></section>
+
+<section class="slide top"><div class="kick">Разбор кода · вход сети</div><h2><span class="num2">26</span>process_state()</h2><h3>Состояние → 27 чисел</h3><div class="code">def process_state(s):
+    speed = max(float(s["speed"]), 1.0)
+    vector = []
+    for i in range(N_OBS):
+        if i &lt; len(s["obstacles"]):
+            o = s["obstacles"][i]
+            dist = float(np.clip(o["dist"] / 300.0, -0.2, 2.0))
+            is_cactus = 1.0 if "CACTUS" in o["type"] else 0.0
+            is_ptero = 1.0 if "PTERODACTYL" in o["type"] else 0.0
+            height = o["y"] / 100.0
+            width = o["width"] / 50.0
+            low_ptero = 1.0 if (is_ptero and o["y"] &lt; 55) else 0.0
+            high_ptero = 1.0 if (is_ptero and o["y"] &gt;= 55) else 0.0
+            # Время до столкновения (в кадрах) — главный признак для тайминга прыжка
+            ttc = float(np.clip(o["dist"] / speed / 50.0, -1.0, 3.0))
+            vector.extend([dist, is_cactus, is_ptero, height, width, low_ptero, high_ptero, ttc])
+        else:
+            vector.extend([2.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 3.0])
+
+    vector.extend([
+        1.0 if s["jumping"] else 0.0,
+        1.0 if s["ducking"] else 0.0,
+        speed / 36.0,
+    ])
+    return np.array(vector, dtype=np.float32)</div><div class="notes"><div class="note"><span class="ln">8</span><b>Признаков.</b> Дистанция, кактус, птица, высота, ширина, низкая птица, высокая птица, время до удара.</div><div class="note"><span class="ln">ttc</span><b>Время до удара.</b> dist / speed: главный признак для тайминга прыжка.</div><div class="note"><span class="ln">2.0</span><b>Пусто.</b> Нет препятствия — «очень далеко».</div></div></section>
+
+<section class="slide top"><div class="kick">Разбор кода · учитель · кактус</div><h2><span class="num2">27</span>«Учитель» (Safety Layer): кактус</h2><h3>Правила, которые подсказывают</h3><div class="code">jumped_on_cactus = False
+
+
+def needs_jump(o):
+    """Нужно ли прыгать через это препятствие."""
+    if "CACTUS" in o["type"]:
+        return True
+    return "PTERODACTYL" in o["type"] and o["y"] &lt; 55
+
+
+def safety_override(q_action, s):
+    global jumped_on_cactus
+
+    # По умолчанию — корточки
+    if not s["obstacles"]:
+        return 2
+
+    jumping = s["jumping"]
+    speed = s["speed"]
+
+    o = s["obstacles"][0]
+    dist = o["dist"]
+    obs_type = o["type"]
+    oy = o["y"]
+
+    # 1. КАКТУС — нужно прыгать
+    if "CACTUS" in obs_type:
+        if dist &lt; 0:
+            jumped_on_cactus = False
+
+        jump_dist = 75 + (speed - 6) * 4
+
+        if 10 &lt; dist &lt; jump_dist:
+            if not jumped_on_cactus and not jumping:
+                jumped_on_cactus = True
+                return 1  # ПРЫЖОК через кактус
+            if jumping or jumped_on_cactus:
+                return 0  # В воздухе, ждем
+        else:
+            if dist &gt;= jump_dist:
+                jumped_on_cactus = False
+            return 2</div><div class="notes"><div class="note"><span class="ln">needs</span><b>Когда прыгать.</b> Кактус и низкая птица (y < 55).</div><div class="note"><span class="ln">jump_dist</span><b>Окно прыжка.</b> 75 + (скорость − 6) × 4: чем быстрее, тем раньше.</div><div class="note"><span class="ln">флаг</span><b>Один прыжок.</b> jumped_on_cactus не даёт прыгнуть дважды.</div></div></section>
+
+<section class="slide top"><div class="kick">Разбор кода · учитель · птица</div><h2><span class="num2">28</span>«Учитель»: птицы и поза по умолчанию</h2><h3>Продолжение safety_override()</h3><div class="code">    # ... продолжение safety_override()
+    # 2. ПТИЦА
+    elif "PTERODACTYL" in obs_type:
+        if oy &gt;= 55:  # Высокая птица — проскальзываем на корточках
+            if 15 &lt; dist &lt; 120:
+                return 2
+        else:  # Низкая птица — нужно прыгать
+            if 15 &lt; dist &lt; 120 and not jumping:
+                return 1
+
+    return 2</div><div class="notes"><div class="note"><span class="ln">высокая</span><b>Корточки.</b> Высокая птица (y ≥ 55) — проскальзываем на корточках.</div><div class="note"><span class="ln">низкая</span><b>Прыжок.</b> Низкая птица — прыгаем, если она в зоне 15–120 px.</div><div class="note"><span class="ln">return 2</span><b>По умолчанию.</b> В любой непонятной ситуации динозавр на корточках.</div></div></section>
+
+<section class="slide top"><div class="kick">Разбор кода · сохранение</div><h2><span class="num2">29</span>Загрузка и сохранение прогресса</h2><h3>progress.json</h3><div class="code">progress = {"episodes": 0, "best_score": 0, "epsilon": EPSILON_START, "guide": GUIDE_START}
+
+
+def load_progress():
+    global progress
+    if os.path.exists(PROGRESS_FILE):
+        try:
+            with open(PROGRESS_FILE, 'r', encoding='utf-8') as f:
+                data = json.load(f)
+            progress["episodes"] = int(data.get("episodes", 0))
+            progress["best_score"] = int(data.get("best_score", 0))
+            progress["epsilon"] = float(data.get("epsilon", EPSILON_START))
+            progress["guide"] = float(data.get("guide", GUIDE_START))
+            print(f"  📂 Загружен прогресс: эпизод {progress['episodes']}, рекорд {progress['best_score']}")
+        except Exception as e:
+            print(f"  ⚠️  Ошибка загрузки: {e}")
+
+
+def save_progress():
+    try:
+        with open(PROGRESS_FILE, 'w', encoding='utf-8') as f:
+            json.dump(progress, f, ensure_ascii=False, indent=2)
+    except Exception:
+        pass</div><div class="notes"><div class="note"><span class="ln">guide</span><b>Новое поле.</b> Вместе с ε сохраняется и доля «учителя».</div><div class="note"><span class="ln">load</span><b>Продолжить.</b> При запуске всё читается из файла, обучение идёт дальше.</div></div></section>
+
+<section class="slide top"><div class="kick">Разбор кода · статистика</div><h2><span class="num2">30</span>Статистика в CSV</h2><h3>Журнал эпизодов</h3><div class="code">def init_stats_file():
+    if not os.path.exists(STATS_FILE):
+        with open(STATS_FILE, 'w', newline='', encoding='utf-8') as f:
+            csv.writer(f).writerow(["episode", "steps", "score", "reward", "epsilon"])
+
+
+def save_stats(ep, steps, score, reward, eps):
+    try:
+        with open(STATS_FILE, 'a', newline='', encoding='utf-8') as f:
+            csv.writer(f).writerow([ep, steps, score, f"{reward:.2f}", f"{eps:.3f}"])
+    except Exception:
+        pass</div><div class="notes"><div class="note"><span class="ln">init</span><b>Заголовок.</b> episode, steps, score, reward, epsilon.</div><div class="note"><span class="ln">append</span><b>Дописывает.</b> После каждого эпизода — новая строка.</div></div></section>
+
+<section class="slide top"><div class="kick">Разбор кода · обучение · часть 1</div><h2><span class="num2">31</span>optimize(): подготовка батча и Double DQN</h2><h3>Как считается цель</h3><div class="code">def optimize(policy_net, target_net, memory, optimizer, beta):
+    batch, idx, weights = memory.sample(BATCH_SIZE, beta=beta)
+    states, actions, rewards, next_states, dones, ks = zip(*batch)
+
+    weights = torch.FloatTensor(weights).unsqueeze(1)
+    states = torch.FloatTensor(np.array(states))
+    actions = torch.LongTensor(actions).unsqueeze(1)
+    rewards = torch.FloatTensor(rewards).unsqueeze(1)
+    next_states = torch.FloatTensor(np.array(next_states))
+    dones = torch.FloatTensor(dones).unsqueeze(1)
+    # Для n-step бутстрэп должен идти с gamma^k, а не с gamma
+    gammas = torch.FloatTensor(GAMMA ** np.array(ks, dtype=np.float32)).unsqueeze(1)
+
+    q_values = policy_net(states).gather(1, actions)
+    with torch.no_grad():
+        next_actions = policy_net(next_states).argmax(1, keepdim=True)
+        next_q = target_net(next_states).gather(1, next_actions)
+        expected = rewards + gammas * next_q * (1 - dones)</div><div class="notes"><div class="note"><span class="ln">γ^k</span><b>n-step.</b> Для трёх шагов бутстрэп идёт с γ в степени k, а не с γ.</div><div class="note"><span class="ln">Double</span><b>Две сети.</b> Ход выбирает основная сеть, оценивает его целевая.</div><div class="note"><span class="ln">expected</span><b>Цель.</b> награда + γ^k × Q следующего состояния.</div></div></section>
+
+<section class="slide top"><div class="kick">Разбор кода · обучение · часть 2</div><h2><span class="num2">32</span>optimize(): ошибка, градиент, сдвиг target</h2><h3>Шаг обучения и in_zone()</h3><div class="code">    td_errors = (q_values - expected).abs().detach().cpu().numpy().flatten()
+    memory.update_priorities(idx, td_errors)
+
+    loss = (nn.SmoothL1Loss(reduction='none')(q_values, expected) * weights).mean()
+    optimizer.zero_grad()
+    loss.backward()
+    nn.utils.clip_grad_norm_(policy_net.parameters(), 10.0)
+    optimizer.step()
+
+    with torch.no_grad():
+        for tp, pp in zip(target_net.parameters(), policy_net.parameters()):
+            tp.data.copy_(TAU * pp.data + (1 - TAU) * tp.data)
+
+    return float(loss.item())
+
+
+def in_zone(s):
+    obs = s["obstacles"]
+    return bool(obs) and obs[0]["dist"] &lt; ZONE_DIST</div><div class="notes"><div class="note"><span class="ln">Huber</span><b>Ошибка.</b> SmoothL1 с весами приоритетной выборки.</div><div class="note"><span class="ln">clip</span><b>Защита.</b> Градиенты обрезаются по норме 10.</div><div class="note"><span class="ln">τ</span><b>Плавно.</b> Целевая сеть смещается к основной на 1% за шаг.</div><div class="note"><span class="ln">zone</span><b>in_zone.</b> Истина, если препятствие ближе 170 px.</div></div></section>
+
+<section class="slide top"><div class="kick">Разбор кода · создание сети</div><h2><span class="num2">33</span>Создание сетей и загрузка модели</h2><h3>Начало main()</h3><div class="code">policy_net = DQN(STATE_SIZE, ACTION_SIZE)
+    target_net = DQN(STATE_SIZE, ACTION_SIZE)
+    target_net.load_state_dict(policy_net.state_dict())
+    target_net.eval()
+
+    optimizer = optim.Adam(policy_net.parameters(), lr=LEARNING_RATE)
+    memory = PrioritizedNStepBuffer(
+        MEMORY_SIZE, n_step=N_STEP, gamma=GAMMA, alpha=PRIORITY_ALPHA
+    )
+
+    load_progress()
+
+    if os.path.exists(MODEL_FILE):
+        try:
+            policy_net.load_state_dict(torch.load(MODEL_FILE))
+            target_net.load_state_dict(policy_net.state_dict())
+            print("  📂 Нейросеть загружена!")
+        except Exception as e:
+            print(f"  ⚠️  Старая модель не подходит (изменился формат состояния): {e}")
+            print("  🔄 Начинаю обучение с нуля (рекорд сохранён)")
+            progress["episodes"] = 0
+            progress["epsilon"] = EPSILON_START
+            progress["guide"] = GUIDE_START
+
+    init_stats_file()</div><div class="notes"><div class="note"><span class="ln">2 сети</span><b>Policy и target.</b> Первая учится, вторая стабильна.</div><div class="note"><span class="ln">память</span><b>Приоритетная.</b> PrioritizedNStepBuffer с n=3.</div><div class="note"><span class="ln">mismatch</span><b>Старая модель.</b> Если формат состояния изменился, обучение начинается с нуля, рекорд сохраняется.</div></div></section>
+
+<section class="slide top"><div class="kick">Разбор кода · запуск игры</div><h2><span class="num2">34</span>Запуск игры через Playwright</h2><h3>Подготовка браузера</h3><div class="code">with sync_playwright() as p:
+        browser = p.chromium.launch(headless=False)
+        page = browser.new_page(viewport={"width": 800, "height": 300})
+
+        try:
+            page.goto(URL, wait_until="domcontentloaded", timeout=30000)
+        except Exception as e:
+            print(f"  ❌ Ошибка: {e}")
+            browser.close()
+            return
+
+        for _ in range(60):
+            try:
+                if page.evaluate(JS_READY):
+                    break
+            except Exception:
+                pass
+            time.sleep(0.5)
+        else:
+            print("  ❌ Игра не загрузилась")
+            browser.close()
+            return
+
+        print("  ✅ Игра готова!\n")
+
+        time.sleep(1)
+        page.evaluate(JS_START)
+        time.sleep(1)
+
+        # Сразу на корточки
+        page.evaluate(JS_DUCK)</div><div class="notes"><div class="note"><span class="ln">headless</span><b>Окно видно.</b> headless=False — можно смотреть игру.</div><div class="note"><span class="ln">60×0.5</span><b>Ожидание.</b> До 30 секунд, пока игра загрузится.</div><div class="note"><span class="ln">DUCK</span><b>Поза.</b> Сразу корточки — режим по умолчанию.</div></div></section>
+
+<section class="slide top"><div class="kick">Разбор кода · начало эпизода</div><h2><span class="num2">35</span>Начало эпизода</h2><h3>Кто принимает решения</h3><div class="code">best_score = progress["best_score"]
+episodes = progress["episodes"]
+epsilon = progress["epsilon"]
+guide = progress["guide"]
+
+while episodes &lt; EPISODES_LIMIT:
+    steps = 0
+    zone_steps = 0
+    total_reward = 0.0
+    jumped_on_cactus = False
+    guided = random.random() &lt; guide
+    was_in_zone = False
+    last_error = None
+
+    s = page.evaluate(JS_GET_STATE)
+    if s is None or s.get("crashed"):
+        page.evaluate(JS_RESTART)
+        time.sleep(0.5)
+        continue
+
+    state = process_state(s)</div><div class="notes"><div class="note"><span class="ln">guided</span><b>Учитель или сеть.</b> random < guide — эпизод идёт с подсказкой.</div><div class="note"><span class="ln">reset</span><b>Сброс.</b> Счётчики обнуляются, флаг прыжка снимается.</div><div class="note"><span class="ln">state</span><b>Первое состояние.</b> process_state(s) → 27 чисел.</div></div></section>
+
+<section class="slide top"><div class="kick">Разбор кода · выбор действия</div><h2><span class="num2">36</span>Выбор действия</h2><h3>Три режима по положению</h3><div class="code">zone = in_zone(s)
+# Новое препятствие в зоне — заново решаем, кто принимает решение
+if zone and not was_in_zone:
+    guided = random.random() &lt; guide
+was_in_zone = zone
+
+# --- Выбор действия ---
+if s["jumping"]:
+    action = 0  # в воздухе сделать ничего нельзя
+elif not zone:
+    action = 2  # далеко от препятствий — корточки
+else:
+    zone_steps += 1
+    if guided:
+        action = safety_override(0, s)
+    elif random.random() &lt; epsilon:
+        action = random.choice((1, 2, 2))
+    else:
+        with torch.no_grad():
+            q = policy_net(torch.FloatTensor(state).unsqueeze(0))[0].clone()
+            q[0] = -1e9  # на земле "ничего" не выбираем
+            action = int(torch.argmax(q).item())
+    if action == 0:
+        action = 2  # на земле всегда корточки</div><div class="notes"><div class="note"><span class="ln">воздух</span><b>Ничего.</b> Пока динозавр в прыжке, действие 0.</div><div class="note"><span class="ln">далеко</span><b>Корточки.</b> Дальше 170 px от препятствия — всегда на корточках.</div><div class="note"><span class="ln">зона</span><b>Решение.</b> Учитель, либо случайно (ε), либо сеть; «ничего» на земле запрещено.</div></div></section>
+
+<section class="slide top"><div class="kick">Разбор кода · применение</div><h2><span class="num2">37</span>Применение действия и новое состояние</h2><h3>Шаг в игре</h3><div class="code"># --- Применение действия ---
+if action == 1:
+    page.evaluate(JS_JUMP)
+elif action == 2:
+    page.evaluate(JS_DUCK)
+
+time.sleep(DELAY)
+
+s_next = page.evaluate(JS_GET_STATE)
+if s_next is None:
+    time.sleep(0.01)
+    continue
+
+prev_state = state
+o0 = s["obstacles"][0] if s["obstacles"] else None</div><div class="notes"><div class="note"><span class="ln">JUMP/DUCK</span><b>Команда.</b> Действие 1 — прыжок, 2 — корточки.</div><div class="note"><span class="ln">s_next</span><b>Результат.</b> Читаем состояние после хода.</div><div class="note"><span class="ln">o0</span><b>Препятствие.</b> Ближайшее препятствие до хода нужно для наград.</div></div></section>
+
+<section class="slide top"><div class="kick">Разбор кода · награды · часть 1</div><h2><span class="num2">38</span>Система наград (1/2)</h2><h3>Смерть, шаг, прыжок</h3><div class="code"># --- Награды ---
+if s_next.get("crashed"):
+    score = s_next.get("score", 0)
+    reward = -10.0
+    done = True
+    next_state = prev_state
+    next_zone = False
+else:
+    score = 0
+    done = False
+    speed = s_next["speed"]
+    reward = 0.05 + (speed / 36.0) * 0.05
+
+    # Прыжок: награда только за настоящий прыжок
+    if action == 1:
+        if o0 and needs_jump(o0) and 10 &lt; o0["dist"] &lt; 130:
+            reward += 1.5
+        elif not s["obstacles"] or o0["dist"] &gt; 150:
+            reward -= 0.3  # прыжок в пустоте
+
+    # Корточки под высокой птицей
+    if o0 and "PTERODACTYL" in o0["type"] and o0["y"] &gt;= 55:
+        if 10 &lt; o0["dist"] &lt; 120 and action == 2:
+            reward += 0.5</div><div class="notes"><div class="note"><span class="ln">−10</span><b>Смерть.</b> Штраф и конец эпизода.</div><div class="note"><span class="ln">0.05+</span><b>Жизнь.</b> Небольшая награда за шаг, растёт со скоростью.</div><div class="note"><span class="ln">+1.5</span><b>Настоящий прыжок.</b> Только у препятствия; прыжок в пустоте −0.3.</div><div class="note"><span class="ln">+0.5</span><b>Высокая птица.</b> Корточки под ней.</div></div></section>
+
+<section class="slide top"><div class="kick">Разбор кода · награды · часть 2</div><h2><span class="num2">39</span>Система наград (2/2)</h2><h3>Поза и прохождение</h3><div class="code"># Штраф за неправильную позу прямо перед препятствием
+if s_next["obstacles"]:
+    o = s_next["obstacles"][0]
+    if 0 &lt; o["dist"] &lt; 40 and not s_next["jumping"]:
+        if needs_jump(o):
+            reward -= 2.0
+        elif not s_next["ducking"]:
+            reward -= 2.0
+
+# Бонус за прохождение препятствия
+if o0 and o0["dist"] &lt; 30 and (
+    not s_next["obstacles"]
+    or s_next["obstacles"][0]["dist"] &gt; o0["dist"]
+):
+    reward += 3.0
+    if action == 2:
+        reward += 1.5  # прошли на корточках
+
+next_state = process_state(s_next)
+next_zone = in_zone(s_next)</div><div class="notes"><div class="note"><span class="ln">−2</span><b>Поза.</b> Не та поза прямо перед препятствием (< 40 px).</div><div class="note"><span class="ln">+3</span><b>Прошли.</b> Бонус за пройденное препятствие, +1.5 если на корточках.</div><div class="note"><span class="ln">next</span><b>Следующее.</b> Считаются новое состояние и признак зоны.</div></div></section>
+
+<section class="slide top"><div class="kick">Разбор кода · память и шаг</div><h2><span class="num2">40</span>Запись в память</h2><h3>Что кладём и когда</h3><div class="code">total_reward += reward
+steps += 1
+
+# Пустые шаги вдали от препятствий не засоряют память
+if done or zone or next_zone:
+    memory.push(prev_state, action, reward, next_state, done)
+else:
+    memory.flush()
+
+state = next_state
+s = s_next</div><div class="notes"><div class="note"><span class="ln">push</span><b>Только у препятствий.</b> Шаги вдали не засоряют память.</div><div class="note"><span class="ln">flush</span><b>Иначе сброс.</b> Хвост n-step очереди отправляется в память.</div><div class="note"><span class="ln">state</span><b>Сдвиг.</b> Новое состояние становится текущим.</div></div></section>
+
+<section class="slide top"><div class="kick">Разбор кода · обучение между эпизодами</div><h2><span class="num2">41</span>Обучение после смерти</h2><h3>Игра на паузе</h3><div class="code"># --- Обучение между эпизодами (игра на паузе) ---
+loss = 0.0
+if len(memory) &gt; BATCH_SIZE:
+    beta = min(1.0, PRIORITY_BETA + (1 - PRIORITY_BETA) * episodes / EPISODES_LIMIT)
+    n_updates = int(np.clip(steps // 3, TRAIN_MIN, TRAIN_MAX))
+    for _ in range(n_updates):
+        loss = optimize(policy_net, target_net, memory, optimizer, beta)</div><div class="notes"><div class="note"><span class="ln">β</span><b>Поправка.</b> Растёт от 0.4 до 1.0 по мере эпизодов.</div><div class="note"><span class="ln">steps//3</span><b>Сколько шагов.</b> Чем длиннее забег, тем больше обучения: от 40 до 300 шагов.</div><div class="note"><span class="ln">loss</span><b>Ошибка.</b> Печатается после каждого эпизода.</div></div></section>
+
+<section class="slide top"><div class="kick">Разбор кода · конец эпизода</div><h2><span class="num2">42</span>Конец эпизода: рекорд и вывод</h2><h3>Что пишется в терминал и CSV</h3><div class="code">if score &gt; best_score:
+    best_score = score
+    progress["best_score"] = best_score
+
+episodes += 1
+progress["episodes"] = episodes
+icon = "🏆" if score == best_score else "💀"
+print(f"  {icon} Эп.{episodes:3d} | Счёт:{score:5d} | Рекорд:{best_score:5d} | "
+      f"Шаги:{steps:4d} | ε={epsilon:.3f} | учитель={guide:.2f} | "
+      f"R={total_reward:7.2f} | loss={loss:.3f}")
+
+save_stats(episodes, steps, score, total_reward, epsilon)</div><div class="notes"><div class="note"><span class="ln">best</span><b>Рекорд.</b> Сохраняется в progress.</div><div class="note"><span class="ln">print</span><b>Терминал.</b> Эпизод, счёт, рекорд, шаги, ε, учитель, награда, loss.</div><div class="note"><span class="ln">CSV</span><b>Статистика.</b> Строка в trex_stats.csv.</div></div></section>
+
+<section class="slide top"><div class="kick">Разбор кода · затухание и сохранение</div><h2><span class="num2">43</span>Затухание ε и «учителя», сохранение</h2><h3>После каждого эпизода</h3><div class="code">if episodes &gt; WARMUP_EPISODES:
+    epsilon = max(EPSILON_MIN, epsilon * EPSILON_DECAY)
+guide = max(GUIDE_MIN, guide * GUIDE_DECAY)
+progress["epsilon"] = epsilon
+progress["guide"] = guide
+
+if episodes % 10 == 0:
+    torch.save(policy_net.state_dict(), MODEL_FILE)
+    save_progress()
+    print(f"  💾 Нейросеть сохранена (эп. {episodes})")
+
+time.sleep(0.4)
+page.evaluate(JS_RESTART)
+time.sleep(0.5)
+# Снова на корточки
+page.evaluate(JS_DUCK)
+break</div><div class="notes"><div class="note"><span class="ln">warmup</span><b>Разогрев.</b> ε не падает первые 20 эпизодов.</div><div class="note"><span class="ln">guide</span><b>Учитель.</b> Умножается на 0.985 каждый эпизод, минимум 0.05.</div><div class="note"><span class="ln">%10</span><b>Сохранение.</b> Каждые 10 эпизодов веса и прогресс пишутся на диск.</div><div class="note"><span class="ln">restart</span><b>Новый забег.</b> Перезапуск и снова корточки.</div></div></section>
+
+<section class="slide top"><div class="kick">Разбор кода · остановка и финал</div><h2><span class="num2">44</span>Остановка и финал программы</h2><h3>Ctrl+C, ошибки, запуск</h3><div class="code">except KeyboardInterrupt:
+    print("\n  ⏹️  Остановлено")
+    torch.save(policy_net.state_dict(), MODEL_FILE)
+    save_progress()
+    browser.close()
+    return
+except Exception as e:
+    # Показываем ошибку (один раз подряд), а не глотаем молча
+    if str(e) != last_error:
+        print(f"  ⚠️  {type(e).__name__}: {e}")
+        last_error = str(e)
+    time.sleep(0.1)
+    continue
+
+# после цикла эпизодов
+torch.save(policy_net.state_dict(), MODEL_FILE)
+save_progress()
+
+print("\n" + "=" * 60)
+print(f"  🏆 Финальный рекорд: {best_score}")
+print("=" * 60)
+input("\n  Enter для выхода...")
+browser.close()
+
+if __name__ == "__main__":
+    main()</div><div class="notes"><div class="note"><span class="ln">Ctrl+C</span><b>Остановка.</b> Нейросеть и прогресс сохраняются, браузер закрывается.</div><div class="note"><span class="ln">except</span><b>Ошибки.</b> Показываются один раз подряд, а не глотаются молча.</div><div class="note"><span class="ln">main()</span><b>Запуск.</b> Условие __name__ запускает программу.</div></div></section>
+
+<section class="slide top"><div class="kick">Разбор кода · запуск</div><h2><span class="num2">45</span>Локально или нет: установка и запуск</h2><div class="grid"><div class="bx g"><div class="e">💻</div><div class="n">Локально</div><small>Python на твоём компьютере, окно Chromium открывается само (headless=False)</small></div><div class="bx y"><div class="e">🌐</div><div class="n">Нужен интернет</div><small>Игра загружается по URL с GitHub Pages</small></div><div class="bx p"><div class="e">💾</div><div class="n">Файлы рядом</div><small>dqn_model.pth, progress.json и trex_stats.csv лежат в папке скрипта</small></div></div><div class="code"># установить библиотеки
+pip install playwright numpy torch
+
+# установить Chromium для Playwright
+playwright install chromium
+
+# запустить файл бота
+python trex_bot_v21.py</div><p>Остановить можно через Ctrl+C: нейросеть и прогресс сохранятся. Сама презентация — один HTML-файл, сервер не нужен.</p></section>
+
+<section class="slide top"><div class="kick">Дополнительно · обзор</div><h2><span class="num2">46</span>Элементы кода</h2><h3>Из чего состоит бот</h3><div class="grid"><div class="bx"><div class="e">📦</div><div class="n">Импорты</div><small>numpy, torch, deque, playwright</small></div><div class="bx b"><div class="e">⚙️</div><div class="n">Настройки</div><small>BATCH, GAMMA, EPSILON, TAU, N_STEP, GUIDE</small></div><div class="bx g"><div class="e">🧠</div><div class="n">Нейросеть</div><small>Dueling DQN и приоритетная n-step память</small></div><div class="bx p"><div class="e">💉</div><div class="n">JS-команды</div><small>JS_GET_STATE, JS_JUMP, JS_DUCK, JS_RESTART</small></div><div class="bx y"><div class="e">🧑‍🏫</div><div class="n">Учитель</div><small>safety_override, needs_jump, in_zone</small></div><div class="bx r"><div class="e">💾</div><div class="n">Файлы</div><small>dqn_model.pth, progress.json, trex_stats.csv</small></div></div><p>Всё собирается в главный цикл: смотрим на игру → выбираем ход → действуем → после смерти учим сеть.</p></section>
+
+<section class="slide top"><div class="kick">Дополнительно · смысл проекта</div><h2><span class="num2">47</span>Какая цель</h2><h3>Зачем всё это</h3><ul><li>Показать, что бот может <span class="hl">сам научиться</span> проходить Chrome Dino</li><li>Разобрать <span class="hl">DQN</span>: Q-обучение, где таблицу заменила нейросеть</li><li>Научить динозавра <span class="hl">бежать на корточках</span> и прыгать только через кактусы и низких птиц</li><li>Постепенно убрать «учителя»: сеть должна решать сама</li><li>Без читерства: игра не меняется, бот видит только состояние</li></ul></section>
+
+<section class="slide top"><div class="kick">Дополнительно · среда</div><h2><span class="num2">48</span>Где писался ИИ и на чём учился</h2><h3>Учился на игре Chrome Dino</h3><div class="grid"><div class="bx g"><div class="e">🦖</div><div class="n">Chrome Dino</div><small>Игра T-Rex Runner: бот играет в её копию wayou.github.io/t-rex-runner</small></div><div class="bx y"><div class="e">📚</div><div class="n">Без датасета</div><small>Готовых данных нет: бот учится на своих забегах, награды и штрафы — единственный учитель</small></div><div class="bx"><div class="e">🐍</div><div class="n">Python</div><small>Здесь написан код бота</small></div><div class="bx b"><div class="e">🔥</div><div class="n">PyTorch</div><small>Нейросеть Dueling DQN, считается на процессоре компьютера</small></div><div class="bx p"><div class="e">🎭</div><div class="n">Playwright</div><small>Запускает Chromium и читает объект Runner</small></div></div><p>Динозавр учится <span class="hl">прямо в игре</span>: играет эпизод за эпизодом, а нейросеть обновляется на накопленном опыте.</p></section>
+
+<section class="slide top"><div class="kick">Дополнительно · что отличает</div><h2><span class="num2">49</span>Особенности</h2><h3>Что делает бота необычным</h3><div class="notes"><div class="note"><span class="ln">4 в 1</span><b>Продвинутый DQN.</b> Dueling, Double, n-step (3) и приоритетная память.</div><div class="note"><span class="ln">🧎</span><b>Корточки.</b> Динозавр всегда бежит на корточках и встаёт только для прыжка.</div><div class="note"><span class="ln">🧑‍🏫</span><b>Учитель.</b> Правила помогают у препятствий, и их доля падает ×0.985 за эпизод.</div><div class="note"><span class="ln">⏸️</span><b>Пауза.</b> Обучение идёт между эпизодами, поэтому игра не лагает.</div><div class="note"><span class="ln">ttc</span><b>Время до удара.</b> Один признак вместо догадок про тайминг прыжка.</div><div class="note"><span class="ln">json</span><b>Продолжение.</b> Эпизоды, рекорд, ε и учитель сохраняются, обучение идёт дальше.</div></div></section>
+
+<section class="slide top"><div class="kick">Результаты · статистика</div><h2><span class="num2">50</span>Сколько обучался</h2><h3>Данные из trex_stats.csv и progress.json</h3><div class="grid"><div class="bx g"><div class="n">37 / 300</div><small>эпизодов пройдено</small></div><div class="bx y"><div class="n">85 705</div><small>лучший счёт (эпизод 24)</small></div><div class="bx b"><div class="n">ε 0.77</div><small>доля случайных ходов</small></div><div class="bx p"><div class="n">учитель 0.58</div><small>доля решений по правилам</small></div></div><ul><li>Обучался на: <span class="hl">Chrome Dino (T-Rex Runner)</span></li><li>Время: не меньше <span class="hl">≈ 41 минуты</span> (488 604 шага × 0.005 с пауз), на деле дольше: ещё запросы к браузеру и обучение между эпизодами</li><li>Всего шагов в игре: <span class="hl">488 604</span></li><li>В CSV 38 строк: эпизод 1 записан дважды, бота перезапускали</li><li>Веса сохраняются каждые 10 эпизодов</li></ul></section>
+
+<section class="slide top" id="sRes"><div class="kick">Результаты · график</div><h2><span class="num2">51</span>Счёт по эпизодам</h2><canvas class="chart" id="rCh"></canvas><div class="stat">Лучший: 85 705 · медиана первых 21 строки: 341 → последних 17: 148 · шкала логарифмическая</div><p style="font-size:clamp(12px,2.6vw,15px);opacity:.85">Жёлтая точка — рекорд, пунктир — конец разогрева (эпизод 20). Данные взяты из твоего trex_stats.csv.</p></section>
+
+<section class="slide top" id="sGd"><div class="kick">Результаты · учитель и ε</div><h2><span class="num2">52</span>Учитель и случайность</h2><canvas class="chart" id="gCh"></canvas><div class="stat">Сейчас: эпизод 37 · ε 0.77 · учитель 0.58</div><p style="font-size:clamp(12px,2.6vw,15px);opacity:.85">Кривые рассчитаны по формулам из кода (×0.985 за эпизод). Вертикальная линия — где бот остановился. До 300-го эпизода учитель доходит до 5%.</p></section>
+
+<section class="slide top"><div class="kick">Результаты · вывод</div><h2><span class="num2">53</span>Что показывает статистика</h2><div class="notes"><div class="note"><span class="ln">рекорд</span><b>85 705.</b> Поставлен на эпизоде 24, когда учитель принимал около 71% решений у препятствий.</div><div class="note"><span class="ln">медиана</span><b>341 → 148.</b> После того как учитель стал отпускать руль, результаты ниже: сеть пока слабее правил.</div><div class="note"><span class="ln">37/300</span><b>Ранняя стадия.</b> Пройдено 37 эпизодов из 300, ε ещё 0.77: сеть в основном исследует.</div><div class="note"><span class="ln">дальше</span><b>Что смотреть.</b> Скользящее среднее счёта, когда учитель близок к 5%: именно там видно, учится ли сама сеть.</div></div></section>
+
+<section class="slide title"><h1>🏆 Итоги</h1>
+<div class="grid"><div class="bx g"><div class="n">37/300</div><small>Эпизодов</small></div><div class="bx b"><div class="n">27</div><small>Входов сети</small></div><div class="bx p"><div class="n">85 705</div><small>Рекорд</small></div></div>
+<ul style="text-align:left"><li><span class="hl">Беллман (1957)</span> — принцип оптимальности</li><li><span class="hl">Уоткинс (1989)</span> — формула Q-Learning</li><li><span class="hl">Dueling Double DQN</span> с n-step и приоритетной памятью</li><li><span class="hl">Python + Playwright</span> — полный контроль</li></ul>
+<div class="badges"><span class="badge">🧠 DQN</span><span class="badge">📐 Bellman</span><span class="badge">🎯 Watkins</span><span class="badge">🦖 Dino</span></div></section>
+
+<section class="slide top" id="sFaq"><div class="kick">Финал</div><h2>❓ Вопросы?</h2><h3>Демо и частые вопросы</h3><div><button class="btn g" data-go="sRes">📈 Счёт по эпизодам</button><button class="btn p" data-go="sGd">🧑‍🏫 Учитель и ε</button></div><div class="notes" style="margin-top:8px"><div class="note"><span class="ln">демо</span><b>Динозавр на фоне</b> играет сам, а в меню 🎮 слева сверху можно менять скорость, погоду и включать бессмертие.</div><div class="note"><span class="ln">Q1</span><b>Зачем нейросеть вместо таблицы?</b> Состояние из 27 чисел не уместится в таблицу, сеть обобщает опыт.</div><div class="note"><span class="ln">Q2</span><b>Что такое «учитель»?</b> Правила, которые принимают часть решений у препятствий; их доля падает с 100% до 5%.</div><div class="note"><span class="ln">Q3</span><b>Почему после рекорда счёт упал?</b> Учитель отпустил руль, а сеть ещё учится: пройдено 37 из 300 эпизодов.</div><div class="note"><span class="ln">Q4</span><b>Что улучшить?</b> Довести обучение до 300 эпизодов и сравнить с сетью без учителя.</div></div></section>
+
+<script>
+'use strict';
+const sl=[...document.querySelectorAll('.slide')],dEl=document.getElementById('dots'),bar=document.getElementById('bar'),cnt=document.getElementById('cnt');let cur=0;
+sl.forEach((_,i)=>{const d=document.createElement('button');d.className='dot';d.onclick=()=>go(i);dEl.appendChild(d)});
+function go(n){if(n<0||n>=sl.length)return;cur=n;sl.forEach((s,i)=>s.classList.toggle('on',i===n));[...dEl.children].forEach((d,i)=>d.classList.toggle('on',i===n));bar.style.width=((n+1)/sl.length*100)+'%';cnt.textContent=String(n+1).padStart(2,'0')+' / '+String(sl.length).padStart(2,'0')}
+addEventListener('keydown',e=>{if(e.key==='ArrowRight'){e.preventDefault();go(cur+1)}if(e.key==='ArrowLeft'){e.preventDefault();go(cur-1)}});
+let tx=0,ty=0;addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{const dx=tx-e.changedTouches[0].clientX,dy=Math.abs(ty-e.changedTouches[0].clientY);if(Math.abs(dx)>60&&Math.abs(dx)>dy*1.5)go(cur+(dx>0?1:-1))},{passive:true});
+function copyTxt(t){if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(t);return new Promise((res,rej)=>{const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;left:0;opacity:0;font-size:16px';document.body.appendChild(a);a.select();a.setSelectionRange(0,t.length);let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();ok?res():rej()})}
+document.querySelectorAll('.code').forEach(b=>b.onclick=()=>{copyTxt(b.innerText).then(()=>{b.classList.add('ok');setTimeout(()=>b.classList.remove('ok'),2000)}).catch(()=>{})});
+let ev=1,ed=-.01;const ef=document.getElementById('ef'),el=document.getElementById('el');
+setInterval(()=>{if(cur!==10)return;ev+=ed;if(ev<=.02){ed=.01;ev=.02}if(ev>=1){ed=-.01;ev=1}ef.style.width=(ev*100)+'%';el.textContent=ev.toFixed(2)},50);
+
+// ===== Фон: настоящий Chrome Dino, играет сам =====
+const cv=document.getElementById('bg'),c=cv.getContext('2d'),K=1.6,DX=40;let W,H,GY;
+function rs(){cv.width=innerWidth;cv.height=innerHeight;W=innerWidth/K;H=innerHeight/K;GY=H-48}rs();addEventListener('resize',rs);
+const BODY=[".........#########...","........###########..","........##.########..","........###########..","........###########..","........#######......","........#####........","........#######......","#.......########.#...","#......#########.##..","##.....#########.##..","###...###########....","####.#############...",".################....","..###############....","...#############.....","....###########......",".....#########......."];
+const LA=[".....####..####......",".....###.............",".....####............"],LB=[".....####..####......","...........###.......","...........####......."],LJ=[".....####..####......",".....##.....##.......",".....###....###......"];
+let hi=0,st,cl=[.2,.55,.85].map((v,i)=>({x:v*W,y:30+i*40}));
+function reset(){st={sp:6,dist:0,sc:0,ob:[],dy:0,vy:0,air:false,duck:false,dead:0,f:0}}reset();
+function spawn(){const s=st;let o;
+ if(s.sp>=6.5&&Math.random()<.35){const lv=Math.floor(Math.random()*3);o={t:'b',w:46,h:12,y:[GY-30,GY-46,GY-80][lv],lv,x:W+20}}
+ else{const big=Math.random()<.4,U=big?25:17,n=1+Math.floor(Math.random()*(s.sp>7?(big?2:3):1));o={t:'c',U,n,w:U*n,h:big?50:34,x:W+20}}
+ o.late=Math.random()<.04;o.gap=Math.round(o.w*s.sp+120*(.6+Math.random()*.9));s.ob.push(o)}
+const hit=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
+function upd(){const s=st;s.f++;
+ if(s.dead){if(++s.dead>100){hi=Math.max(hi,Math.floor(s.sc));reset()}return}
+ s.sp=accel?Math.min(13,Math.max(base,s.sp)+.001):base;s.dist+=s.sp;s.sc=s.dist*.025;
+ const last=s.ob[s.ob.length-1];if(!last||last.x+last.w+last.gap<W)spawn();
+ s.ob.forEach(o=>o.x-=s.sp);s.ob=s.ob.filter(o=>o.x+o.w>-10);
+ const ob=s.ob.find(o=>o.x+o.w>DX+6);
+ if(!s.air){s.duck=true;if(ob){const d=ob.x-(DX+36);
+  if(ob.lv===1||ob.lv===2){}
+  else{const tr=ob.late?s.sp*3:s.sp*17.5-(ob.w+36)/2;if(d<=tr&&d>-10){s.vy=-10.5;s.air=true;s.duck=false;sfx.jump()}}}}
+ if(s.air){s.vy+=.6;s.dy+=s.vy;if(s.dy>=0){s.dy=0;s.vy=0;s.air=false}}
+ const db=s.duck?{x:DX+8,y:GY-22+s.dy,w:50,h:20}:{x:DX+8,y:GY-39+s.dy,w:26,h:38};
+ for(const o of s.ob){const b=o.t==='c'?{x:o.x+3,y:GY-o.h,w:o.w-6,h:o.h-1}:{x:o.x+4,y:o.y,w:o.w-8,h:12};if(shield){if(hit({x:DX-14,y:GY-60+s.dy,w:70,h:70},b)){o.x=-999;pop((DX+40)*K,(GY-20+s.dy)*K)}}else if(!immortal&&hit(db,b)){s.dead=1;sfx.over();hi=Math.max(hi,Math.floor(s.sc))}}}
+const hc=(o,l,a)=>`hsla(${(performance.now()/60+o)%360},80%,${l}%,${a})`;
+function spr(rows,x,y,sx,sy){c.save();c.translate(x,y);c.scale(sx,sy);for(let r=0;r<rows.length;r++)for(let q=0;q<rows[r].length;q++)if(rows[r][q]==='#')c.fillRect(q*2,r*2,2,2);c.restore()}
+function cactus(x,U,h){const R=Math.round;c.fillRect(R(x+U*.35),GY-h,R(U*.3),h);c.fillRect(R(x+U*.1),GY-R(h*.55),R(U*.3),4);c.fillRect(R(x+U*.1),GY-R(h*.55)-R(h*.25),4,R(h*.25)+4);c.fillRect(R(x+U*.6),GY-R(h*.7),R(U*.3),4);c.fillRect(R(x+U*.8),GY-R(h*.7)-R(h*.2),4,R(h*.2)+4)}
+const WU=['..............##........','.............###........','............####........','...........#####........','..........######........','.........#######........'],WD=['.........#######........','..........######........','...........#####........','............####........','.............###........','..............##........'],BB=['###.....###########..#..','.#####.#############.##.','..###################...','....#################...','.....###############....'];
+function bird(o,f){const x=Math.round(o.x),y=o.y;if(f){spr(WU,x,y-12,1,1);spr(BB,x,y,1,1)}else{spr(BB,x,y,1,1);spr(WD,x,y+10,1,1)}}
+function draw(){const s=st;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);c.setTransform(K,0,0,K,0,0);
+ c.fillStyle='rgba(125,211,252,.5)';
+ cl.forEach(k=>{if(!s.dead)k.x-=s.sp*.15;if(k.x<-60)k.x=W+40+Math.random()*100;c.globalAlpha=.2;c.fillRect(k.x,k.y,44,8);c.fillRect(k.x+8,k.y-6,24,6);c.globalAlpha=1});
+ c.fillRect(0,GY,W,2);
+ const base=Math.floor(s.dist/60);for(let i=0;i<W/60+2;i++){const g=base+i;c.fillRect(i*60-(s.dist%60)+(g*37)%40,GY+6+(g%3)*4,2+(g%3)*2,2)}
+ c.fillStyle='rgba(244,143,177,.6)';
+ for(const o of s.ob){if(o.t==='c'){for(let i=0;i<o.n;i++)cactus(o.x+i*o.U,o.U,o.h)}else bird(o,(s.f>>3)&1)}
+ c.fillStyle='rgba(134,239,172,.75)';
+ const legs=s.dead||s.air?LJ:((s.f/6|0)%2?LA:LB),rows=BODY.concat(legs);
+ if(immortal)c.globalAlpha=.5;
+ if(s.duck)spr(rows,DX,GY-21,1.5,.5);else spr(rows,DX,GY-42+s.dy,1,1);
+ c.globalAlpha=1;
+ if(shield){const bx=DX+22,by=GY-22+s.dy,R=36*(1+Math.sin(performance.now()/180)*.04),g=c.createRadialGradient(bx,by,R*.55,bx,by,R);g.addColorStop(0,'rgba(125,211,252,0)');g.addColorStop(1,'rgba(125,211,252,.45)');c.fillStyle=g;c.beginPath();c.arc(bx,by,R,0,6.2832);c.fill();c.strokeStyle='rgba(200,240,255,.8)';c.lineWidth=1.5;c.beginPath();c.arc(bx,by,R,0,6.2832);c.stroke();c.fillStyle='rgba(255,255,255,.7)';c.beginPath();c.arc(bx-R*.4,by-R*.45,3,0,6.2832);c.fill()}
+ c.fillStyle='rgba(125,211,252,.7)';c.font='bold 13px "JetBrains Mono",monospace';c.textAlign='left';
+ c.fillText('HI '+String(hi).padStart(5,'0')+'  '+String(Math.floor(s.sc)).padStart(5,'0'),12,H-8);
+ if(s.dead){c.textAlign='center';c.fillText('G A M E   O V E R',W/2,GY-90)}}
+let lt=0,acc=0;function loop(t){acc+=Math.min(100,t-lt);lt=t;if(paused)acc=0;while(acc>=16.667){upd();acc-=16.667}draw();requestAnimationFrame(loop)}
+const dc=document.getElementById('demo'),d=dc.getContext('2d'),dsl=dc.closest('.slide'),dS=document.getElementById('dS'),dA=document.getElementById('dA'),dD=document.getElementById('dD');
+let slow=false,dm,dlast=0;
+function dreset(w){dm={cx:w+20,dy:0,vy:0,air:false,f:0,sp:6}}dreset(300);
+document.getElementById('slowBtn').onclick=e=>{slow=!slow;e.target.textContent=slow?'🐢 Slow-mo: вкл':'🐢 Slow-mo: выкл'};
+function spd(rows,x,y){for(let r=0;r<rows.length;r++)for(let q=0;q<rows[r].length;q++)if(rows[r][q]==='#')d.fillRect(x+q*2,y+r*2,2,2)}
+function dtick(t){requestAnimationFrame(dtick);const dt=Math.min(3,(t-dlast)/16.667);dlast=t;if(!dsl.classList.contains('on'))return;
+ const w=dc.width=dc.clientWidth||300,gy=150,m=dm,k=slow?.25:1,s=dt*k;
+ m.f+=s;m.cx-=m.sp*s;
+ const dist=m.cx-76,stt=dist>150?0:dist>70?1:2;
+ if(stt===2&&!m.air&&dist>40){m.vy=-10.5;m.air=true}
+ if(m.air){m.vy+=.6*s;m.dy+=m.vy*s;if(m.dy>=0){m.dy=0;m.vy=0;m.air=false}}
+ if(m.cx<-40)dreset(w);
+ d.fillStyle='rgba(125,211,252,.6)';d.fillRect(0,gy,w,2);
+ d.fillStyle='rgba(244,143,177,.85)';const cx=Math.round(m.cx);d.fillRect(cx+6,gy-34,5,34);d.fillRect(cx+1,gy-20,5,4);d.fillRect(cx+1,gy-28,4,12);d.fillRect(cx+11,gy-24,5,4);d.fillRect(cx+12,gy-31,4,11);
+ d.fillStyle='rgba(134,239,172,.95)';spd(BODY.concat(m.air?LJ:((m.f/6|0)%2?LA:LB)),40,gy-42+m.dy);
+ dS.textContent=['FAR','MID','CLOSE'][stt];dA.textContent=m.air||stt===2?'JUMP':'WAIT';dD.textContent=Math.max(0,Math.round(dist));}
+requestAnimationFrame(dtick);
+let base=6,snd=false,ac,hearts=0,hue=0;
+const SPD=[6,9,13],gc=document.getElementById('gc'),sn=document.getElementById('sn'),ht=document.getElementById('ht'),emo=document.querySelector('.emo');
+function tone(f,t,ty,v){if(!snd||!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type=ty||'square';o.frequency.value=f;g.gain.value=v||.04;o.connect(g);g.connect(ac.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+t);o.stop(ac.currentTime+t)}
+let roarBuf,roarIR,roarWS;
+function buildRoar(){
+  const sr=ac.sampleRate,D=1.4,n=Math.floor(sr*D),buf=ac.createBuffer(1,n,sr),o=buf.getChannelData(0);
+  let ph=0,cyc=0,amp=1,jm=1,rw=0;
+  for(let i=0;i<n;i++){
+    const t=i/sr;
+    let f=t<.15?80+(t/.15)*110:190-(t-.15)/(D-.15)*120;
+    f*=1+.06*Math.sin(6.2832*6*t);
+    rw+=(Math.random()-.5)*.02;rw*=.995;
+    f*=(1+rw)*jm;
+    ph+=f/sr;
+    if(ph>=1){ph-=1;cyc++;jm=1+(Math.random()-.5)*.1;amp=(cyc&1)?.55:1}
+    const saw=2*ph-1,noise=Math.random()*2-1;
+    const am=.6+.4*Math.sin(6.2832*34*t+3*rw);
+    const e=t<.03?t/.03:t<.6?1:Math.pow(1-(t-.6)/(D-.6),1.5);
+    o[i]=(saw*amp*.7+noise*.45)*am*e;
+  }
+  return buf;
+}
+function buildIR(){
+  const sr=ac.sampleRate,len=Math.floor(sr*.6),buf=ac.createBuffer(1,len,sr),o=buf.getChannelData(0);
+  for(let i=0;i<len;i++)o[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.5);
+  return buf;
+}
+const sfx={
+  // РЫЧАНИЕ: синтез «голосовых связок» с хаосом + форманты + грудной удар + шипение + эхо
+  roar(dur){
+    if(!snd||!ac)return;
+    try{
+      if(ac.state==='suspended')ac.resume();
+      if(!roarBuf)roarBuf=buildRoar();
+      if(!roarIR)roarIR=buildIR();
+      if(!roarWS){roarWS=new Float32Array(1024);for(let i=0;i<1024;i++)roarWS[i]=Math.tanh((i/512-1)*2.5)}
+      const now=ac.currentTime,D=Math.min(1.4,dur||1.2);
+      const master=ac.createGain();
+      master.gain.setValueAtTime(1,now);
+      master.gain.setValueAtTime(1,now+D-.2);
+      master.gain.linearRampToValueAtTime(0,now+D);
+      const comp=ac.createDynamicsCompressor();
+      comp.threshold.value=-18;comp.ratio.value=6;
+      const out=ac.createGain();out.gain.value=.9;
+      comp.connect(master);master.connect(out);out.connect(ac.destination);
+      const conv=ac.createConvolver();conv.buffer=roarIR;
+      const wet=ac.createGain();wet.gain.value=.28;
+      master.connect(conv);conv.connect(wet);wet.connect(ac.destination);
+
+      // Источник: сгенерированный голос
+      const src=ac.createBufferSource();src.buffer=roarBuf;
+      src.playbackRate.value=.92+Math.random()*.16;
+      const ws=ac.createWaveShaper();ws.curve=roarWS;ws.oversample='2x';
+      src.connect(ws);
+
+      // Форманты («А-а-а», пасть открывается и закрывается)
+      const sum=ac.createGain();sum.gain.value=1;sum.connect(comp);
+      [[450,900,500,5,1.5],[1100,1700,1000,6,1.1],[2600,2900,2400,7,.5]].forEach(([a,b,c,q,g])=>{
+        const f=ac.createBiquadFilter();f.type='bandpass';f.Q.value=q;
+        f.frequency.setValueAtTime(a,now);
+        f.frequency.linearRampToValueAtTime(b,now+.2);
+        f.frequency.linearRampToValueAtTime(c,now+1.4);
+        const gg=ac.createGain();gg.gain.value=g;
+        ws.connect(f);f.connect(gg);gg.connect(sum);
+      });
+      // Тело голоса
+      const body=ac.createBiquadFilter();body.type='lowpass';body.frequency.value=500;
+      const bg=ac.createGain();bg.gain.value=.5;
+      ws.connect(body);body.connect(bg);bg.connect(sum);
+
+      // Грудной удар в начале
+      const th=ac.createOscillator(),tg=ac.createGain();
+      th.type='sine';th.frequency.setValueAtTime(75,now);
+      th.frequency.exponentialRampToValueAtTime(40,now+.3);
+      tg.gain.setValueAtTime(.4,now);tg.gain.exponentialRampToValueAtTime(.001,now+.3);
+      th.connect(tg);tg.connect(comp);th.start(now);th.stop(now+.32);
+
+      // Шипение в хвосте
+      const hs=ac.createBufferSource();hs.buffer=roarBuf;hs.playbackRate.value=3;hs.loop=true;
+      const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=3200;
+      const hg=ac.createGain();
+      hg.gain.setValueAtTime(.0001,now);
+      hg.gain.linearRampToValueAtTime(.12,now+.08);
+      hg.gain.linearRampToValueAtTime(.18,now+D*.6);
+      hg.gain.linearRampToValueAtTime(0,now+D);
+      hs.connect(hp);hp.connect(hg);hg.connect(comp);
+
+      src.start(now);src.stop(now+D);hs.start(now);hs.stop(now+D);
+    }catch(e){}
+  },
+  over(){tone(220,.25,'sawtooth');setTimeout(()=>tone(150,.35,'sawtooth'),150)},
+  tap(){tone(520,.1,'triangle',.06)},
+  jump(){sfx.roar(.6)}
+};
+sn.onclick=()=>{try{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();snd=!snd;if(snd){if(ac.state!=='running')ac.resume();const u=ac.createBuffer(1,1,22050),z=ac.createBufferSource();z.buffer=u;z.connect(ac.destination);z.start(0)}sn.textContent=snd?'🔊':'🔇';}catch(e){snd=false;sn.textContent='🔇';}};
+
+let petTaps=0;
+const petHint=document.getElementById('petHint');
+function say(t){petHint.textContent=t;petHint.classList.remove('pop');void petHint.offsetWidth;petHint.classList.add('pop')}
+const petPhrases=['Ура! Ещё погладь меня! 💚','Мне щекотно! 🦖','Лови сердечко! 💗','Ты мой лучший друг!','Я становлюсь ярче! ✨','Р-р-р! Спасибо!'];
+emo.onclick=(e)=>{
+  petTaps++;hearts++;hue=(hue+24)%360;
+  ht.textContent='❤ '+hearts;
+  if(petTaps<16){
+    emo.style.filter='hue-rotate('+hue+'deg) drop-shadow(0 0 30px rgba(134,239,172,.6))';
+    say(petPhrases[(petTaps-1)%petPhrases.length]+'  '+petTaps+'/16');
+  }else{
+    if(petTaps===16){emo.classList.add('rainbow');let rh=hue;(function rb(){rh=(rh+3)%360;emo.style.filter='hue-rotate('+rh+'deg) drop-shadow(0 0 30px rgba(134,239,172,.7))';requestAnimationFrame(rb)})()}
+    say('Р-р-р! Я меняю цвета без остановки! 🌈');
+  }
+  const h=document.createElement('span');h.className='float-heart';h.textContent=['💗','💚','💜','💛'][petTaps%4];
+  h.style.left=(e.clientX||innerWidth/2)+'px';h.style.top=(e.clientY||innerHeight/3)+'px';document.body.appendChild(h);setTimeout(()=>h.remove(),1250);
+};
+// ===== Магический фон: аврора, луна, звёзды, волшебная пыль, метеоры, искры от касаний =====
+const mg=document.getElementById('mg'),mgc=mg.getContext('2d');
+let MW=0,MH=0,stars=[],dust=[],shoot=null,nextShoot=3000,sparks=[];
+function mkDust(init){return{x:Math.random()*MW,y:init?Math.random()*MH:MH+10,r:Math.random()*2.2+.8,vy:.15+Math.random()*.4,ph:Math.random()*6.28,h:[330,200,270,140,50][Math.floor(Math.random()*5)]}}
+function mrs(){const r=Math.min(devicePixelRatio||1,2);MW=innerWidth;MH=innerHeight;mg.width=MW*r;mg.height=MH*r;mgc.setTransform(r,0,0,r,0,0);
+ stars=Array.from({length:Math.min(150,Math.floor(MW*MH/8000))},()=>({x:Math.random()*MW,y:Math.random()*MH*.85,r:Math.random()*1.4+.3,p:Math.random()*6.28,s:.5+Math.random()*2}));
+ dust=Array.from({length:Math.min(60,Math.floor(MW*MH/15000)+20)},()=>mkDust(true))}
+mrs();addEventListener('resize',mrs);
+function aurora(t){mgc.globalCompositeOperation='lighter';
+ [[160,.30,60,.00035,.16],[280,.22,80,.00028,.14],[330,.38,50,.0004,.10]].forEach(([h,yy,amp,sp,al],k)=>{
+  const y0=MH*yy,g=mgc.createLinearGradient(0,y0-amp,0,y0+amp*3.4);
+  g.addColorStop(0,'hsla('+h+',90%,65%,0)');g.addColorStop(.4,'hsla('+h+',90%,65%,'+al+')');g.addColorStop(1,'hsla('+h+',90%,65%,0)');
+  const top=x=>y0+Math.sin(x*.004+t*sp*2+k)*amp+Math.sin(x*.011-t*sp*3)*amp*.35;
+  mgc.fillStyle=g;mgc.beginPath();mgc.moveTo(0,top(0));
+  for(let x=24;x<=MW+24;x+=24)mgc.lineTo(x,top(x));
+  for(let x=MW+24;x>=0;x-=24)mgc.lineTo(x,top(x)+amp*3.2+Math.sin(x*.006+t*sp)*amp*.6);
+  mgc.closePath();mgc.fill()});
+ mgc.globalCompositeOperation='source-over'}
+function moon(t){const x=MW*.78,y=MH*.22,R=Math.min(MW,MH)*.07+14;
+ let g=mgc.createRadialGradient(x,y,R*.6,x,y,R*4.5);g.addColorStop(0,'rgba(200,220,255,.28)');g.addColorStop(1,'rgba(200,220,255,0)');
+ mgc.fillStyle=g;mgc.beginPath();mgc.arc(x,y,R*4.5,0,6.2832);mgc.fill();
+ g=mgc.createRadialGradient(x-R*.3,y-R*.3,R*.1,x,y,R);g.addColorStop(0,'#fffaf0');g.addColorStop(1,'#cbd8f5');
+ mgc.globalAlpha=.85;mgc.fillStyle=g;mgc.beginPath();mgc.arc(x,y,R,0,6.2832);mgc.fill();
+ mgc.fillStyle='rgba(120,140,190,.25)';[[-.3,-.1,.2],[.25,.2,.28],[.05,-.4,.13]].forEach(([a,b,r])=>{mgc.beginPath();mgc.arc(x+a*R,y+b*R,r*R,0,6.2832);mgc.fill()});
+ mgc.globalAlpha=1}
+function mdraw(t){requestAnimationFrame(mdraw);
+ mgc.clearRect(0,0,MW,MH);if(weather<2)aurora(t);if(weather===0)moon(t);drawWeather(t);
+ for(const s of (weather<2?stars:[])){const a=.25+.75*(Math.sin(t*.002*s.s+s.p)*.5+.5);mgc.globalAlpha=a;mgc.fillStyle='#fff';mgc.fillRect(s.x,s.y,s.r,s.r);
+  if(s.r>1.2){mgc.fillRect(s.x-3,s.y+s.r/2-.4,7+s.r,.8);mgc.fillRect(s.x+s.r/2-.4,s.y-3,.8,7+s.r)}}
+ mgc.globalAlpha=1;
+ for(const p of dust){p.y-=p.vy;p.x+=Math.sin(t*.001+p.ph)*.35;if(p.y<-10){Object.assign(p,mkDust(false))}
+  const a=.35+.65*(Math.sin(t*.003+p.ph)*.5+.5),h=(p.h+t*.01)%360;
+  mgc.fillStyle='hsla('+h+',90%,75%,'+(a*.14)+')';mgc.beginPath();mgc.arc(p.x,p.y,p.r*4,0,6.2832);mgc.fill();
+  mgc.fillStyle='hsla('+h+',95%,85%,'+(a*.9)+')';mgc.beginPath();mgc.arc(p.x,p.y,p.r,0,6.2832);mgc.fill()}
+ if(!shoot&&t>nextShoot){shoot={x:Math.random()*MW*.7+MW*.2,y:Math.random()*MH*.3,vx:-7-Math.random()*4,vy:3+Math.random()*2,l:1}}
+ if(shoot){const s=shoot;s.x+=s.vx;s.y+=s.vy;s.l-=.016;
+  const g=mgc.createLinearGradient(s.x,s.y,s.x-s.vx*9,s.y-s.vy*9);g.addColorStop(0,'rgba(255,255,255,'+Math.max(0,s.l)+')');g.addColorStop(1,'rgba(255,255,255,0)');
+  mgc.strokeStyle=g;mgc.lineWidth=2;mgc.beginPath();mgc.moveTo(s.x,s.y);mgc.lineTo(s.x-s.vx*9,s.y-s.vy*9);mgc.stroke();
+  if(s.l<=0||s.x<-50||s.y>MH){shoot=null;nextShoot=t+4000+Math.random()*5000}}
+ for(let i=sparks.length-1;i>=0;i--){const q=sparks[i];q.x+=q.vx;q.y+=q.vy;q.vy+=.03;q.l-=.025;if(q.l<=0){sparks.splice(i,1);continue}
+  mgc.fillStyle='hsla('+q.h+',95%,75%,'+q.l+')';mgc.beginPath();mgc.arc(q.x,q.y,q.r*q.l+.5,0,6.2832);mgc.fill()}}
+addEventListener('pointerdown',e=>{for(let i=0;i<14;i++){const a=Math.random()*6.2832,v=.8+Math.random()*2.4;sparks.push({x:e.clientX,y:e.clientY,vx:Math.cos(a)*v,vy:Math.sin(a)*v-.6,r:2+Math.random()*2.5,l:1,h:[330,200,270,140,50][i%5]})}},{passive:true});
+requestAnimationFrame(mdraw);
+// ===== Меню джойстика 🎮 =====
+let paused=false,immortal=false,shield=false,weather=0,wp=[],accel=true,si=0;const SPL=['A',3,4,6,8,10,13,16,20];
+const BGS=['radial-gradient(circle at 50% 40%,rgba(244,143,177,.2),transparent 45%),linear-gradient(#050d1f,#0A192F 50%,#2d1b4e)','linear-gradient(#2b1055,#7b2d6e 40%,#e8607a 75%,#ffb27a)','linear-gradient(#1b2a3d,#3b546b 60%,#8aa5bb)','linear-gradient(#0b1220,#1c2b3d 60%,#2c4054)'],WN=['Ночь','Закат','Метель','Дождь'];
+function pop(x,y){for(let i=0;i<12;i++){const a=Math.random()*6.2832,v=1+Math.random()*2.5;sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:2+Math.random()*2,l:1,h:190+Math.random()*40})}sfx.tap()}
+function setWeather(i){weather=i;document.body.style.background=BGS[i];
+ wp=Array.from({length:i===2?130:i===3?110:0},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:1+Math.random()*2.5,vy:i===2?.8+Math.random()*1.6:9+Math.random()*6,l:10+Math.random()*10,ph:Math.random()*6.28}))}
+function drawWeather(t){
+ if(weather===1){const x=MW*.5,y=MH*.62,R=Math.min(MW,MH)*.16,g=mgc.createRadialGradient(x,y,R*.2,x,y,R*3.2);g.addColorStop(0,'rgba(255,190,110,.55)');g.addColorStop(.4,'rgba(255,120,150,.25)');g.addColorStop(1,'rgba(255,120,150,0)');mgc.fillStyle=g;mgc.beginPath();mgc.arc(x,y,R*3.2,0,6.2832);mgc.fill();mgc.fillStyle='rgba(255,214,150,.9)';mgc.beginPath();mgc.arc(x,y,R,0,6.2832);mgc.fill();return}
+ if(weather<2)return;
+ mgc.fillStyle='rgba(255,255,255,.9)';mgc.strokeStyle='rgba(170,210,255,.5)';mgc.lineWidth=1;
+ for(const p of wp){
+  if(weather===2){p.y+=p.vy;p.x+=Math.sin(t*.001+p.ph)*.6-1.5;if(p.y>MH||p.x<-5){p.y=-5;p.x=Math.random()*MW+40}mgc.globalAlpha=.8;mgc.beginPath();mgc.arc(p.x,p.y,p.r,0,6.2832);mgc.fill()}
+  else{p.y+=p.vy;p.x-=2;if(p.y>MH){p.y=-20;p.x=Math.random()*MW+40}mgc.globalAlpha=.5;mgc.beginPath();mgc.moveTo(p.x,p.y);mgc.lineTo(p.x+2,p.y-p.l);mgc.stroke()}}
+ mgc.globalAlpha=1}
+const gpb=document.getElementById('gp'),gm=document.createElement('div');gm.id='gm';
+gm.innerHTML='<button data-k="spd"></button><button data-k="pause"></button><button data-k="wx"></button><button data-k="imm"></button><button data-k="shd"></button>';
+document.body.appendChild(gm);
+function mref(){const b=k=>gm.querySelector('[data-k="'+k+'"]');
+ b('spd').textContent='🚀 Скорость: '+(accel?'авто разгон':base);
+ b('pause').textContent=paused?'▶️ Продолжить':'⏸ Пауза';b('pause').classList.toggle('act',paused);
+ b('wx').textContent='🌦 Погода: '+WN[weather];
+ b('imm').textContent='👻 Бессмертие: '+(immortal?'вкл':'выкл');b('imm').classList.toggle('act',immortal);
+ b('shd').textContent='🫧 Пузырь: '+(shield?'вкл':'выкл');b('shd').classList.toggle('act',shield);
+ gc.textContent=accel?'SPEED AUTO':'SPEED '+base}
+mref();
+gpb.onclick=()=>{gm.classList.toggle('open');sfx.tap()};
+gm.onclick=e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;
+ if(k==='spd'){si=(si+1)%SPL.length;const v=SPL[si];accel=v==='A';base=accel?6:v;st.sp=base}
+ else if(k==='pause')paused=!paused;
+ else if(k==='wx')setWeather((weather+1)%4);
+ else if(k==='imm')immortal=!immortal;
+ else if(k==='shd')shield=!shield;
+ mref();sfx.tap()};
+addEventListener('pointerdown',e=>{if(!gm.contains(e.target)&&e.target!==gpb)gm.classList.remove('open')},{passive:true});
+// ===== Рычание v2: горловой рык → крик → хриплое затухание =====
+let roarBuf2,roarIR2,noiseBuf2,roarWS2;
+function buildRoar2(){
+ const sr=ac.sampleRate,D=1.8,n=Math.floor(sr*D),buf=ac.createBuffer(1,n,sr),o=buf.getChannelData(0);
+ let ph=0,ph2=0,cyc=0,amp=1,jm=1,rw=0;
+ for(let i=0;i<n;i++){
+  const t=i/sr;let f;
+  if(t<.35)f=70+40*(t/.35);else if(t<.6)f=110+140*((t-.35)/.25);else if(t<1.2)f=250-100*((t-.6)/.6);else f=150-70*((t-1.2)/(D-1.2));
+  f*=1+.05*Math.sin(6.2832*5.5*t);
+  rw+=(Math.random()-.5)*.03;rw*=.99;f*=(1+rw)*jm;
+  ph+=f/sr;ph2+=f*1.5/sr*(1+.01*Math.sin(t*9));
+  if(ph>=1){ph-=1;cyc++;jm=1+(Math.random()-.5)*.14;amp=(cyc%3===0)?.5:1}
+  if(ph2>=1)ph2-=1;
+  const saw=2*ph-1,sub=2*ph2-1,nz=Math.random()*2-1,scream=(t>.3&&t<1.3)?1:.4;
+  const am=.55+.45*Math.sin(6.2832*(26+10*rw)*t+4*rw);
+  const e=t<.04?t/.04:t<1?1:Math.pow(1-(t-1)/(D-1),1.6),lvl=t<.35?.7:1;
+  o[i]=(saw*amp*.6+sub*.3*scream+nz*(.35+.35*scream))*am*e*lvl;
+ }
+ return buf}
+function buildNoise2(){const sr=ac.sampleRate,b=ac.createBuffer(1,sr,sr),o=b.getChannelData(0);for(let i=0;i<sr;i++)o[i]=Math.random()*2-1;return b}
+function buildIR2(){const sr=ac.sampleRate,len=Math.floor(sr*1.0),b=ac.createBuffer(1,len,sr),o=b.getChannelData(0);for(let i=0;i<len;i++)o[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.2);return b}
+sfx.roar=function(dur){
+ if(!snd||!ac)return;
+ try{
+  if(ac.state==='suspended')ac.resume();
+  if(!roarBuf2){roarBuf2=buildRoar2();roarIR2=buildIR2();noiseBuf2=buildNoise2();roarWS2=new Float32Array(1024);for(let i=0;i<1024;i++)roarWS2[i]=Math.tanh((i/512-1)*4)}
+  const short=!!dur&&dur<1,off=short?.3:0,pr=.9+Math.random()*.2,now=ac.currentTime,D=short?dur:1.7;
+  const kf=(par,pts)=>{let v0=pts[0][1];for(let k=0;k<pts.length-1;k++){const [t1,a]=pts[k],[t2,b]=pts[k+1];if(off>=t1&&off<=t2)v0=a+(b-a)*(off-t1)/(t2-t1)}par.setValueAtTime(v0,now);pts.forEach(([t,v])=>{if(t>off)par.linearRampToValueAtTime(v,now+(t-off)/pr)})};
+  const master=ac.createGain();master.gain.setValueAtTime(1,now);master.gain.setValueAtTime(1,now+D-.25);master.gain.linearRampToValueAtTime(0,now+D);
+  const comp=ac.createDynamicsCompressor();comp.threshold.value=-20;comp.ratio.value=8;
+  const out=ac.createGain();out.gain.value=.9;comp.connect(master);master.connect(out);out.connect(ac.destination);
+  const conv=ac.createConvolver();conv.buffer=roarIR2;const wet=ac.createGain();wet.gain.value=.35;master.connect(conv);conv.connect(wet);wet.connect(ac.destination);
+  const src=ac.createBufferSource();src.buffer=roarBuf2;src.playbackRate.value=pr;
+  const ws=ac.createWaveShaper();ws.curve=roarWS2;ws.oversample='2x';src.connect(ws);
+  const sum=ac.createGain();sum.connect(comp);
+  [[[[0,300],[.35,350],[.6,800],[1.2,600],[1.8,350]],4,1.6],[[[0,700],[.35,900],[.6,1500],[1.2,1100],[1.8,800]],5,1.2],[[[0,2000],[.6,2700],[1.8,2000]],6,.5]].forEach(([pts,q,g])=>{
+   const f=ac.createBiquadFilter();f.type='bandpass';f.Q.value=q;kf(f.frequency,pts);
+   const gg=ac.createGain();gg.gain.value=g;ws.connect(f);f.connect(gg);gg.connect(sum)});
+  const body=ac.createBiquadFilter();body.type='lowpass';body.frequency.value=400;const bg=ac.createGain();bg.gain.value=.6;ws.connect(body);body.connect(bg);bg.connect(sum);
+  // грудной рокот (шум, не тон) + удар
+  const rb=ac.createBufferSource();rb.buffer=noiseBuf2;rb.loop=true;const rl=ac.createBiquadFilter();rl.type='lowpass';rl.frequency.value=120;
+  const rg=ac.createGain();rg.gain.setValueAtTime(.0001,now);rg.gain.linearRampToValueAtTime(short?.4:.9,now+.2);rg.gain.linearRampToValueAtTime(short?.3:.5,now+D*.6);rg.gain.linearRampToValueAtTime(0,now+D);
+  rb.connect(rl);rl.connect(rg);rg.connect(comp);rb.start(now);rb.stop(now+D);
+  if(!short){const th=ac.createOscillator(),tg=ac.createGain();th.type='sine';th.frequency.setValueAtTime(90,now);th.frequency.exponentialRampToValueAtTime(45,now+.25);tg.gain.setValueAtTime(.35,now);tg.gain.exponentialRampToValueAtTime(.001,now+.28);th.connect(tg);tg.connect(comp);th.start(now);th.stop(now+.3)}
+  // шипение в хвосте
+  const hs=ac.createBufferSource();hs.buffer=noiseBuf2;hs.loop=true;const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=3500;
+  const hg=ac.createGain();hg.gain.setValueAtTime(.0001,now);hg.gain.linearRampToValueAtTime(.05,now+D*.4);hg.gain.linearRampToValueAtTime(.2,now+D*.85);hg.gain.linearRampToValueAtTime(0,now+D);
+  hs.connect(hp);hp.connect(hg);hg.connect(comp);hs.start(now);hs.stop(now+D);
+  src.start(now,off);src.stop(now+D);
+ }catch(e){}
+};
+// Простой звук прыжка без рычания
+sfx.jump=function(){tone(520,.08,'square',.05);setTimeout(()=>tone(880,.1,'square',.05),60)};
+
+// ===== графики по данным из trex_stats.csv =====
+(function(){
+const $=id=>document.getElementById(id);
+const SC=[47, 242, 178, 567, 399, 144, 501, 369, 341, 43, 2619, 5956, 601, 29000, 256, 585, 258, 715, 89, 71, 74, 4493, 131, 14639, 85705, 61, 43, 113, 86, 168, 125, 93, 148, 173, 173, 116, 187, 155],BI=25,EP=37,EPS=0.7734,GD=0.5804;
+function axes(c,w,h,px,py){c.clearRect(0,0,w,h);c.font='10px monospace';c.lineWidth=1}
+function chartScores(){const cv=$('rCh');if(!cv)return;const w=cv.width=cv.clientWidth||320,h=cv.height=190,c=cv.getContext('2d'),px=36,py=14;
+ axes(c,w,h);const lg=v=>Math.log10(Math.max(1,v)),mx=5.0,X=i=>px+(w-px-8)*i/(SC.length-1),Y=v=>h-py-(h-2*py)*lg(v)/mx;
+ c.fillStyle='rgba(230,241,255,.7)';c.strokeStyle='rgba(125,211,252,.25)';
+ [1,10,100,1000,10000,100000].forEach(t=>{const y=Y(t);c.beginPath();c.moveTo(px,y);c.lineTo(w-8,y);c.stroke();c.fillText(t>=1000?(t/1000)+'k':t,4,y+3)});
+ c.setLineDash([4,4]);c.strokeStyle='#FDE68A';const x20=X(19);c.beginPath();c.moveTo(x20,py);c.lineTo(x20,h-py);c.stroke();c.setLineDash([]);
+ c.strokeStyle='#86EFAC';c.lineWidth=2.2;c.beginPath();SC.forEach((v,i)=>{i?c.lineTo(X(i),Y(v)):c.moveTo(X(i),Y(v))});c.stroke();
+ c.fillStyle='#86EFAC';SC.forEach((v,i)=>{c.beginPath();c.arc(X(i),Y(v),2.2,0,7);c.fill()});
+ c.fillStyle='#FDE68A';c.beginPath();c.arc(X(BI-1),Y(SC[BI-1]),5,0,7);c.fill();
+ c.fillStyle='rgba(230,241,255,.7)';c.fillText('эпизоды →',w-70,h-2)}
+function chartDecay(){const cv=$('gCh');if(!cv)return;const w=cv.width=cv.clientWidth||320,h=cv.height=190,c=cv.getContext('2d'),px=30,py=14,N=300;
+ axes(c,w,h);const X=n=>px+(w-px-8)*n/N,Y=v=>h-py-(h-2*py)*v;
+ c.fillStyle='rgba(230,241,255,.7)';c.strokeStyle='rgba(125,211,252,.25)';
+ [0,.25,.5,.75,1].forEach(t=>{const y=Y(t);c.beginPath();c.moveTo(px,y);c.lineTo(w-8,y);c.stroke();c.fillText(t.toFixed(2),0,y+3)});
+ const gd=n=>Math.max(.05,Math.pow(.985,n)),ep=n=>n<=20?1:Math.max(.02,Math.pow(.985,n-20));
+ [[gd,'#FDE68A'],[ep,'#7DD3FC']].forEach(([f,col])=>{c.strokeStyle=col;c.lineWidth=2.4;c.beginPath();for(let n=0;n<=N;n++){const x=X(n),y=Y(f(n));n?c.lineTo(x,y):c.moveTo(x,y)}c.stroke()});
+ c.setLineDash([4,4]);c.strokeStyle='#86EFAC';c.beginPath();c.moveTo(X(EP),py);c.lineTo(X(EP),h-py);c.stroke();c.setLineDash([]);
+ c.fillStyle='#FDE68A';c.fillText('учитель',px+6,py+10);c.fillStyle='#7DD3FC';c.fillText('ε',px+60,py+10);c.fillStyle='rgba(230,241,255,.7)';c.fillText('эпизоды →',w-70,h-2)}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(sl.indexOf($(b.dataset.go))));
+let shown={};setInterval(()=>{const a=sl[cur]&&sl[cur].id;if(!a||shown[a]===cur)return;shown={};shown[a]=cur;
+ if(a==='sRes')chartScores();else if(a==='sGd')chartDecay()},250);
+})();
+requestAnimationFrame(loop);go(0);
+</script></body></html>
